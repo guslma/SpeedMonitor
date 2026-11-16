@@ -3,6 +3,7 @@ import {t} from "i18next";
 import {jsonRequest} from "@/common/utils/RequestUtil";
 import {countryName} from "@/common/utils/ServiceUtil";
 import Globe from "@/common/components/Globe";
+import AttacksHistory, {compact} from "./AttacksHistory";
 import "./styles.sass";
 
 const ATTACKS_REFRESH = 60 * 60 * 1000;
@@ -57,9 +58,12 @@ export const Map = () => {
                     <div className="map-lists">
                         <section className="map-attacks">
                             <h2>{t("map.attacks.summary")}</h2>
-                            {attacks?.total && <p className="map-attacks-total">
+                            {attacks?.today ? <p className="map-attacks-total">
+                                {t("map.attacks.today", {addresses: attacks.today.addresses.toLocaleString(), attempts: compact(attacks.today.attempts)})}
+                            </p> : attacks?.total && <p className="map-attacks-total">
                                 {t("map.attacks.total", {addresses: attacks.total.addresses.toLocaleString(), countries: attacks.total.countries})}
                             </p>}
+                            <AttacksHistory daily={attacks?.daily}/>
                             {attacks?.pending >= 20 && <p className="map-note">{t("map.attacks.pending", {count: attacks.pending})}</p>}
                             {!attacks && <p className="map-none">{t("map.loading")}</p>}
                             {attacks?.error && !attacks.sources?.length && <p className="map-none">{t("map.attacks.failed")}</p>}

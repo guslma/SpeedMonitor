@@ -16,6 +16,11 @@ const PRECISE = 300;
 const PER_COUNTRY = 60;
 const ROUND = 65 * 1000;
 const PORTS = "https://isc.sans.edu/api/topports/records/10?json";
+// The whole day, without that limit: how many addresses attacked and how many attempts the sensors recorded, for each
+// of the last 30 days (UTC days, today's still going on)
+const DAYS = 30;
+const day = (offset) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
+const DAILY = () => `https://isc.sans.edu/api/dailysummary/${day(DAYS - 1)}/${day(0)}?json`;
 const KEEP = 60 * 60 * 1000;
 const HEADERS = {"user-agent": "SpeedMonitor"};
 
@@ -46,10 +51,19 @@ const fetchSources = async () => {
 // The list of the hour: the rounds that place more addresses keep using it (the source changes during the day)
 let hourList = null;
 let hourPorts = null;
+let hourDaily = null;
+
+const fetchDaily = async () => {
+    const list = await getJson(DAILY());
+    return (Array.isArray(list) ? list : []).filter((row) => row?.date && Number.isFinite(+row.sources))
+        .map((row) => ({date: row.date, addresses: +row.sources, attempts: +row.records || 0}))
+        .sort((a, b) => a.date.localeCompare(b.date));
+};
 
 const load = async (fresh = true) => {
     if (fresh || !hourList) {
-        [hourList, hourPorts] = await Promise.all([fetchSources(), getJson(PORTS).catch(() => ({})), countriesReady()]);
+        [hourList, hourPorts, hourDaily] = await Promise.all([fetchSources(), getJson(PORTS).catch(() => ({})),
+            fetchDaily().catch(() => hourDaily), countriesReady()]);
     }
     const list = [...hourList];
     const ports = hourPorts;
@@ -108,6 +122,9 @@ const load = async (fresh = true) => {
         pending,
         date: ports?.date || null,
         total: {addresses: list.length, countries: countries.size},
+        // The real totals of today (the list above stops at the 10000 biggest) and of the last 30 days
+        today: hourDaily?.length ? hourDaily[hourDaily.length - 1] : null,
+        daily: hourDaily || [],
         sources: [...spots.values()].sort((a, b) => b.attacks - a.attacks),
         countrySpots: [...countrySpots.values()].map(({country, ...spot}) => spot).sort((a, b) => b.attacks - a.attacks),
         countries: [...countries.values()].sort((a, b) => b.attacks - a.attacks),

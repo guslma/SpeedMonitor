@@ -22,7 +22,7 @@ Ele também mostra o status oficial dos serviços que você usa (Google, Microso
 - **Lista completa dos testes**, seletor de período e exportação em CSV e JSON
 - **Testes agendados** com servidores Ookla, LibreSpeed ou Cloudflare
 - **Serviços fora do ar**: escolha num catálogo de quase 200 serviços com página de status oficial (Google Workspace, Microsoft, Apple, PlayStation, Discord, ChatGPT, Cloudflare, Mercado Pago, os produtos do Meta para empresas e outros) e veja o que a própria empresa informa, com o aviso dela e as últimas 24 horas. O Pix aparece pelo status de dez empresas de pagamento. Você também pode adicionar seus próprios sites e aparelhos (por endereço ou IP), com nome e ícone à sua escolha, testados a cada 2 minutos. Organize a lista arrastando; quem tiver problema sobe para o topo sozinho
-- **Ataques no mundo**: um globo com de onde vêm os ataques registrados hoje por sensores espalhados pela internet (SANS DShield), por cidade e por país, e as portas mais atacadas. Não são ataques contra a sua conexão
+- **Ataques no mundo**: um globo com de onde vêm os ataques registrados hoje por sensores espalhados pela internet (SANS DShield), por cidade e por país, o total do dia (endereços atacantes e tentativas), os últimos 30 dias e as portas mais atacadas. Quando o card tem espaço, mostra também os países e o gráfico ao lado do globo. Não são ataques contra a sua conexão
 - **Painel personalizável**: arraste os cards para mudar a ordem, puxe o canto para mudar a largura e a altura, e oculte o que não quiser ver (botão de grade no cabeçalho ou Configurações → Personalizar painel). Celular, notebook e computador guardam cada um o seu layout, e no celular dá para arrastar com o dedo (toque e segure)
 - **Tema claro e escuro**, layout que aproveita telas grandes e se ajusta ao celular
 - **Várias instâncias** num painel só, cada uma com o nome que você der nas Preferências, e **métricas para Prometheus e Grafana**
@@ -38,7 +38,7 @@ Clique no card **Serviços** para ver cada serviço, o que a empresa informa e a
 
 ### Ataques no mundo
 
-Clique no card **Ataques no mundo** para abrir o globo com os países e as portas mais atacadas. Arraste para virar o globo e use a roda do mouse ou os botões para aproximar.
+Clique no card **Ataques no mundo** para abrir o globo com o total do dia, os últimos 30 dias, os países e as portas mais atacadas. Arraste para virar o globo e use a roda do mouse ou os botões para aproximar.
 
 ![Ataques no mundo](docs/screenshots/ataques.png)
 

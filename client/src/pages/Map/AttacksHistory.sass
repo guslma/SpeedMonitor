@@ -1,0 +1,98 @@
+@use "@/common/styles/colors" as *
+
+// The last 30 days: one thin bar per day, today lighter (still going on); the day pointed at is told below
+.attacks-history
+  margin: 0.9rem 0 0.4rem
+
+  figcaption
+    color: $subtext
+    font-size: 0.8rem
+    font-weight: 600
+    margin-bottom: 0.4rem
+
+.attacks-history-plot
+  position: relative
+  height: 5.5rem
+  border-bottom: 1px solid $light-gray
+
+.attacks-history-max
+  position: absolute
+  top: -0.2rem
+  left: 0
+  color: $subtext
+  font-size: 0.7rem
+  font-variant-numeric: tabular-nums
+
+.attacks-history-bars
+  display: flex
+  align-items: stretch
+  gap: 2px
+  height: 100%
+  padding-top: 1rem
+  box-sizing: border-box
+
+// The whole column answers the pointer, not only the bar
+.attacks-history-bar
+  flex: 1
+  display: flex
+  align-items: flex-end
+  padding: 0
+  border: none
+  background: none
+  cursor: pointer
+
+  span
+    width: 100%
+    border-radius: 4px 4px 0 0
+    background: $accent-danger
+    opacity: 0.75
+
+  &:focus-visible
+    outline: 2px solid $accent-danger
+    outline-offset: 1px
+
+.attacks-history-today span
+  opacity: 0.35
+
+.attacks-history-active span
+  opacity: 1
+
+.attacks-history-today.attacks-history-active span
+  opacity: 0.6
+
+.attacks-history-axis
+  display: flex
+  justify-content: space-between
+  margin-top: 0.25rem
+  color: $subtext
+  font-size: 0.7rem
+
+.attacks-history-tip
+  margin: 0.4rem 0 0
+  min-height: 2.2em
+  color: $white
+  font-size: 0.85rem
+  font-weight: 500
+  font-variant-numeric: tabular-nums
+
+// On the dashboard card: smaller, and only to look at (the card opens the modal)
+.attacks-history-compact
+  margin: 0
+  width: 100%
+
+  figcaption
+    font-size: 0.72rem
+    margin-bottom: 0.2rem
+
+  .attacks-history-plot
+    height: 3.2rem
+
+  .attacks-history-bars
+    padding-top: 0.8rem
+    gap: 1px
+
+  .attacks-history-bar
+    cursor: inherit
+
+    span
+      border-radius: 2px 2px 0 0

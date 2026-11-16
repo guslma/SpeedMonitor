@@ -1,13 +1,20 @@
 @use "@/common/styles/colors" as *
 
+// The card measures itself: the 30 days chart shows only when it fits (tall: under the globe; wide: beside it),
+// otherwise only the globe and the numbers
 .attacks-card
+  container-type: size
+  width: 100%
+  height: 100%
+  min-height: 10rem
+
+.attacks-card-body
   display: flex
   flex-direction: column
   align-items: center
   gap: 0.5rem
   width: 100%
   height: 100%
-  min-height: 10rem
 
   p
     margin: 0
@@ -28,3 +35,114 @@
   flex: 1 1 auto
   width: 100%
   min-height: 0
+
+.attacks-card-side
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 0.5rem
+  width: 100%
+
+.attacks-card-history, .attacks-card-countries
+  display: none
+  width: 100%
+
+.attacks-card-label
+  color: $subtext
+  font-size: 0.72rem
+  font-weight: 600
+
+// A country: its name and number, and a thin bar as long as its share of the first one
+.attacks-card-country
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto
+  column-gap: 0.5rem
+  row-gap: 0.2rem
+  font-size: 0.8rem
+
+  span:first-child
+    color: $white
+    font-weight: 600
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+  span:nth-child(2)
+    color: $subtext
+    font-weight: 600
+    font-variant-numeric: tabular-nums
+
+  i
+    grid-column: 1 / -1
+    height: 4px
+    border-radius: 2px
+    background: $accent-danger
+    opacity: 0.75
+
+@container (min-height: 24rem)
+  .attacks-card-history
+    display: block
+
+// Wide and not so tall: the globe on the left; on the right, filling the height, the numbers of today, the countries
+// they come from most (3, or 5 when there is room) and the last 30 days
+@container (min-width: 34rem) and (min-height: 13rem)
+  .attacks-card-body
+    flex-direction: row
+    align-items: stretch
+
+  .attacks-card-globe
+    flex: 1 1 50%
+
+  .attacks-card-side
+    flex: 1 1 50%
+    justify-content: space-between
+    align-items: stretch
+    gap: 0.7rem
+    min-height: 0
+
+    p
+      align-items: flex-start
+      text-align: left
+
+  .attacks-card-top
+    display: none
+
+  .attacks-card-countries
+    display: flex
+    flex-direction: column
+    gap: 0.45rem
+
+    .attacks-card-country:nth-of-type(n+4)
+      display: none
+
+  .attacks-card-history
+    display: flex
+    flex: 1 1 auto
+    min-height: 4.5rem
+
+    .attacks-history-compact
+      display: flex
+      flex-direction: column
+      height: 100%
+
+    .attacks-history-plot
+      flex: 1 1 auto
+      height: auto
+      min-height: 2.5rem
+
+@container (min-width: 34rem) and (min-height: 22rem)
+  .attacks-card-countries .attacks-card-country:nth-of-type(n+4)
+    display: grid
+
+// Narrow but very tall: under the globe there is room for the countries too
+@container (max-width: 33.99rem) and (min-height: 38rem)
+  .attacks-card-countries
+    display: flex
+    flex-direction: column
+    gap: 0.45rem
+
+    .attacks-card-country:nth-of-type(n+4)
+      display: none
+
+  .attacks-card-top
+    display: none
