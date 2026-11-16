@@ -37,7 +37,7 @@ app.patch("/:key", password(false), async (req, res) => {
 
     if (req.params.key === "outageMonitor") await connectivity.start();
 
-    if (req.params.key === "serviceMonitor" || req.params.key === "services") servicesTask.start().then(undefined);
+    if (["serviceMonitor", "statusPages", "customServices"].includes(req.params.key)) servicesTask.start().then(undefined);
 
     res.json({message: `The key '${req.params.key}' has been successfully updated`});
 });

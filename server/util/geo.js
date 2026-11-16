@@ -3,11 +3,10 @@ import path from 'node:path';
 import dns from 'node:dns/promises';
 import net from 'node:net';
 
-// Where an address is, for the map. ip-api.com has no key and answers up to 100 addresses at once; the
+// Where an address is (this server, for the attacks map and for the PlayStation status of its country). ip-api.com has no key and answers up to 100 addresses at once; the
 // answers are kept for a week in data/geo-cache.json, so it is asked rarely.
 const CACHE_FILE = path.join(process.cwd(), 'data', 'geo-cache.json');
 const CACHE_TIME = 7 * 86400000;
-const EARTH_RADIUS = 6371;
 
 let cache = null;
 const loadCache = () => {
@@ -87,43 +86,4 @@ export const locateSelf = async () => {
     } catch {
         return null;
     }
-};
-
-export const distance = (a, b) => {
-    const rad = Math.PI / 180;
-    const dLat = (b.lat - a.lat) * rad;
-    const dLon = (b.lon - a.lon) * rad;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-    return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
-};
-
-// Light in fiber covers about 100 km per millisecond of round trip: an answer faster than that from an address
-// said to be farther away comes from a nearby copy of the service (big services answer from close to you)
-export const reachableKm = (rtt) => rtt * 100;
-
-// The name an address has (reverse DNS): big networks put the city's airport code in it (for2, gru3...)
-export const reverseName = async (ip) => {
-    const known = loadCache();
-    const key = "name:" + ip;
-    if (known[key] && Date.now() - known[key].at < CACHE_TIME) return known[key].name;
-    let name = null;
-    try {
-        name = (await dns.reverse(ip))[0] || null;
-    } catch {}
-    known[key] = {name, at: Date.now()};
-    saveCache();
-    return name;
-};
-
-// The Cloudflare city that serves this connection (all Cloudflare sites answer from it), from its public trace
-let colo = null;
-export const cloudflareCity = async () => {
-    if (colo && Date.now() - colo.at < 3600000) return colo.code;
-    try {
-        const text = await (await fetch("https://1.1.1.1/cdn-cgi/trace", {signal: AbortSignal.timeout(5000)})).text();
-        colo = {code: /^colo=([A-Z]{3})$/m.exec(text)?.[1] || null, at: Date.now()};
-    } catch {
-        colo = {code: null, at: Date.now()};
-    }
-    return colo.code;
 };

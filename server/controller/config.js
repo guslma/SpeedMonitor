@@ -11,7 +11,8 @@ import db from '../config/database.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as interfaces from '../util/loadInterfaces.js';
-import { validateServices } from '../util/servicesList.js';
+import { validateStatusPages } from '../util/statusCatalog.js';
+import { validateCustomServices } from '../util/customServices.js';
 
 const configDefaults = {
     ping: "25",
@@ -35,9 +36,13 @@ const configDefaults = {
     // Own layouts for phones and for laptops and tablets; "none" uses dashboardLayout (the computer one)
     dashboardLayoutPhone: "none",
     dashboardLayoutLaptop: "none",
-    // Whether WhatsApp, YouTube... are checked, and which ones ("default" is the built-in list)
+    // Whether the services are followed; which ones from the catalog of official status pages ("default" is a
+    // starting list); and the sites and devices added by hand, checked from here
     serviceMonitor: "true",
-    services: "default",
+    statusPages: "default",
+    customServices: "[]",
+    // The order the user put them in (ids of both kinds); the ones not in it go at the end
+    serviceOrder: "[]",
     serverName: "none"
 }
 
@@ -167,9 +172,25 @@ export const validateInput = async (key, value) => {
     if (key === "serviceMonitor" && !["true", "false"].includes(value))
         return "You need to provide either true or false";
 
-    if (key === "services") {
-        value = validateServices(value.toString());
-        if (value === null) return "You need to provide a valid list of services";
+    if (key === "serviceOrder") {
+        try {
+            const list = JSON.parse(value.toString());
+            if (!Array.isArray(list) || list.length > 200 || !list.every((id) => typeof id === "string" && /^[a-z0-9-]{1,45}$/.test(id)))
+                return "You need to provide a valid order";
+            value = JSON.stringify([...new Set(list)]);
+        } catch {
+            return "You need to provide a valid order";
+        }
+    }
+
+    if (key === "customServices") {
+        value = validateCustomServices(value.toString());
+        if (value === null) return "You need to provide a valid list of sites";
+    }
+
+    if (key === "statusPages") {
+        value = validateStatusPages(value.toString());
+        if (value === null) return "You need to provide a valid list of status pages";
     }
 
     if (key === "provider" && !["ookla", "libre", "cloudflare"].includes(value))

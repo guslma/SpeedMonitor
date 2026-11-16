@@ -6,7 +6,17 @@ import password from '../middlewares/password.js';
 const app = express.Router();
 
 app.get("/", password(true), async (req, res) => {
-    res.json({monitor: task.isRunning(), services: await services.summary()});
+    res.json(await services.everything(task.isRunning()));
+});
+
+app.get("/catalog", password(true), async (req, res) => {
+    res.json(await services.catalog());
+});
+
+// ?keys=o:discord,s:google (up to 200)
+app.get("/icons", password(true), async (req, res) => {
+    const keys = (req.query.keys?.toString() || "").split(",").filter(Boolean).slice(0, 200);
+    res.json(await services.icons(keys));
 });
 
 app.get("/:id/history", password(true), async (req, res) => {
@@ -16,8 +26,8 @@ app.get("/:id/history", password(true), async (req, res) => {
 
 // Checks every service now (after the list changed, or to see if something came back)
 app.post("/check", password(false), async (req, res) => {
-    await task.checkAll(true);
-    res.json({monitor: task.isRunning(), services: await services.summary()});
+    await Promise.all([task.checkAll(true), task.isRunning() && task.checkOfficial(true)]);
+    res.json(await services.everything(task.isRunning()));
 });
 
 export default app;

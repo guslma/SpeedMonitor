@@ -10,7 +10,7 @@
 
 O SpeedMonitor roda testes de velocidade automaticamente (download, upload, ping e jitter), guarda o histórico e mostra tudo em gráficos e estatísticas. Entre um teste e outro, ele confere a conexão a cada 30 segundos para registrar cada queda. Com isso dá para saber quando a internet caiu, por quanto tempo, em que horário ela fica lenta e se a operadora entrega a velocidade contratada.
 
-Ele também confere se serviços como WhatsApp, YouTube e Netflix estão respondendo, para separar "a internet caiu" de "só esse serviço caiu", e mostra num globo para onde vai a sua internet e de onde vêm os ataques registrados no mundo.
+Ele também mostra o status oficial dos serviços que você usa (Google, Microsoft, Apple, Discord, Pix e quase 200 outros), para separar "a internet caiu" de "só esse serviço caiu", e mostra num globo de onde vêm os ataques registrados no mundo.
 
 ## Recursos
 
@@ -21,8 +21,7 @@ Ele também confere se serviços como WhatsApp, YouTube e Netflix estão respond
 - **Avisos em português** por Telegram, ntfy, Discord, Gotify, Pushover ou webhook: quando a internet volta depois de uma queda, quando a velocidade fica abaixo do plano e ao fim de cada teste
 - **Lista completa dos testes**, seletor de período e exportação em CSV e JSON
 - **Testes agendados** com servidores Ookla, LibreSpeed ou Cloudflare
-- **Serviços fora do ar**: a cada 2 minutos confere se WhatsApp, YouTube, Instagram, Netflix, gov.br e outros respondem. Diz se o problema é do serviço ou da sua internet, avisa quando um serviço está mais lento que o normal e mostra as últimas 24 horas de cada um. A lista é editável
-- **Mapa da conexão**: um globo com de onde respondem os serviços e os servidores de teste. A cidade vem do nome do servidor, da Cloudflare ou do endereço; quando não há pista, é estimada pelo tempo de resposta e aparece marcada como estimada
+- **Serviços fora do ar**: escolha num catálogo de quase 200 serviços com página de status oficial (Google Workspace, Microsoft, Apple, PlayStation, Discord, ChatGPT, Cloudflare, Mercado Pago, os produtos do Meta para empresas e outros) e veja o que a própria empresa informa, com o aviso dela e as últimas 24 horas. O Pix aparece pelo status de dez empresas de pagamento. Você também pode adicionar seus próprios sites e aparelhos (por endereço ou IP), com nome e ícone à sua escolha, testados a cada 2 minutos. Organize a lista arrastando; quem tiver problema sobe para o topo sozinho
 - **Ataques no mundo**: um globo com de onde vêm os ataques registrados hoje por sensores espalhados pela internet (SANS DShield), por cidade e por país, e as portas mais atacadas. Não são ataques contra a sua conexão
 - **Painel personalizável**: arraste os cards para mudar a ordem, puxe o canto para mudar a largura e a altura, e oculte o que não quiser ver (botão de grade no cabeçalho ou Configurações → Personalizar painel). Celular, notebook e computador guardam cada um o seu layout, e no celular dá para arrastar com o dedo (toque e segure)
 - **Tema claro e escuro**, layout que aproveita telas grandes e se ajusta ao celular
@@ -33,7 +32,7 @@ Ele também confere se serviços como WhatsApp, YouTube e Netflix estão respond
 
 ### Serviços
 
-Clique no card **Serviços** para ver cada serviço, o tempo de resposta e as últimas 24 horas. Os que caíram ou estão mais lentos que o normal aparecem no topo do card.
+Clique no card **Serviços** para ver cada serviço, o que a empresa informa e as últimas 24 horas. Os que estão com problema aparecem no topo. Em **Escolher serviços** você marca os que quer acompanhar, e em **Adicionar site ou IP** inclui os seus.
 
 ![Serviços](docs/screenshots/servicos.png)
 
@@ -160,10 +159,11 @@ A página só abre na rede local. Para ver de outro lugar, o jeito mais simples 
 
 Além do servidor de testes escolhido, o SpeedMonitor consulta:
 
+- **As páginas de status oficiais** dos serviços que você escolher, a cada 5 minutos, e os sites e IPs que você adicionar, a cada 2 minutos
+- **Os sites das empresas**, uma vez por mês, só para pegar o logo de cada serviço (fica guardado no próprio servidor)
 - **SANS Internet Storm Center (DShield)**, para os ataques no mundo, uma vez por hora
-- **[ip-api.com](https://ip-api.com)**, para localizar os endereços dos serviços, dos servidores de teste e dos atacantes. Vão só esses endereços; as respostas ficam guardadas por uma semana
+- **[ip-api.com](https://ip-api.com)**, para localizar este servidor e os atacantes. Vão só esses endereços; as respostas ficam guardadas por uma semana
 - **[DB-IP](https://db-ip.com)**: a lista gratuita de país por endereço é baixada uma vez por mês e consultada no próprio servidor. IP Geolocation by DB-IP, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Cloudflare** (`1.1.1.1/cdn-cgi/trace`), para saber de qual cidade a Cloudflare atende a sua conexão
 
 A verificação de serviços pode ser desligada na página **Serviços**.
 

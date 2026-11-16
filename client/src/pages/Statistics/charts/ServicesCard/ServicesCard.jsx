@@ -2,19 +2,14 @@ import {useEffect, useState} from "react";
 import {t} from "i18next";
 import StatisticContainer from "@/pages/Statistics/components/StatisticContainer";
 import {jsonRequest} from "@/common/utils/RequestUtil";
-import {formatMs, formatSince, isAltered, problemRank, stateColor} from "@/common/utils/ServiceUtil";
-import {describeAll} from "@/pages/Services";
+import {describeEverything, describeItem, formatMs, mergeServices, officialNotice, shortName} from "@/common/utils/ServiceUtil";
+import ServiceLogo from "@/common/components/ServiceLogo";
+import ServiceState from "@/pages/Services/ServiceState";
 import "./styles.sass";
 
-// What is wrong with a service, in a few words
-const problemText = (service) => {
-    if (service.state === "down") return t("services.state.down", {since: formatSince(service.since)});
-    if (service.state === "slow") return t("services.state.slow", {ms: formatMs(service.ms)});
-    return t("services.card.altered", {ms: formatMs(service.ms), normal: formatMs(service.averageMs)});
-};
-
-// Is WhatsApp, YouTube... answering? The ones with a problem first (down, slow, slower than usual), then a chip
-// for each of the others
+// Is WhatsApp, YouTube, Pix... working? The ones with a problem first, one per line (down, unstable, slower than
+// usual, maintenance), then a chip for each of the others: checked from here with how fast it answered, or what the
+// company says on its official page.
 export const ServicesCard = ({onClick}) => {
     const [data, setData] = useState(null);
 
@@ -25,12 +20,11 @@ export const ServicesCard = ({onClick}) => {
         return () => clearInterval(timer);
     }, []);
 
-    const services = data?.services || [];
-    const problems = services.filter((service) => problemRank(service) < 3).sort((a, b) => problemRank(a) - problemRank(b));
-    const others = services.filter((service) => problemRank(service) === 3);
-    const overall = !data?.monitor ? {tone: "offline", text: t("services.monitor_off")}
-        : problems.length && problems.every(isAltered) ? {tone: "slow", text: t("services.card.altered_summary", {count: problems.length})}
-            : describeAll(services);
+    const items = mergeServices(data);
+    const problems = items.filter((item) => item.rank < 3).sort((a, b) => a.rank - b.rank);
+    const others = items.filter((item) => item.rank === 3);
+    const overall = !data ? {tone: "waiting", text: t("services.summary.waiting")}
+        : !data.monitor ? {tone: "offline", text: t("services.monitor_off")} : describeEverything(items);
 
     return (
         <StatisticContainer title={t("dashboard.cards.services")} onClick={onClick}>
@@ -38,25 +32,25 @@ export const ServicesCard = ({onClick}) => {
                 <p className={"services-card-summary services-card-" + overall.tone}>{overall.text}</p>
                 {data?.monitor && problems.length > 0 && (
                     <div className="services-card-problems">
-                        {problems.map((service) => {
-                            const color = service.state === "down" ? stateColor("down") : stateColor("slow");
-                            return (
-                                <div className="services-card-problem" key={service.id} style={{borderColor: color}}>
-                                    <span className={"services-card-dot" + (service.state === "down" ? " service-dot-down" : "")}
-                                          style={{background: color}}/>
-                                    <strong>{service.name}</strong>
-                                    <span style={{color}}>{problemText(service)}</span>
-                                </div>
-                            );
-                        })}
+                        {problems.map((item) => (
+                            <div className="services-card-problem" key={item.kind + item.id} style={{borderColor: item.color}}
+                                 title={item.kind === "official" ? officialNotice(item) || undefined : undefined}>
+                                <ServiceLogo kind={item.kind === "custom" ? "c" : "o"} id={item.id} name={item.name} icon={item.icon}/>
+                                <span className={"services-card-dot" + (item.rank === 0 ? " service-dot-down" : "")}
+                                      style={{background: item.color}}/>
+                                <strong>{shortName(item.name)}</strong>
+                                <ServiceState item={item}/>
+                            </div>
+                        ))}
                     </div>
                 )}
                 <div className="services-card-grid">
-                    {others.map((service) => (
-                        <div className="services-card-item" key={service.id} title={service.name}>
-                            <span className="services-card-dot" style={{background: stateColor(service.state)}}/>
-                            <span className="services-card-name">{service.name}</span>
-                            <span className="services-card-ms">{formatMs(service.ms)}</span>
+                    {others.map((item) => (
+                        <div className="services-card-item" key={item.kind + item.id} title={item.name + " · " + describeItem(item)}>
+                            <ServiceLogo kind={item.kind === "custom" ? "c" : "o"} id={item.id} name={item.name} icon={item.icon}/>
+                            <span className="services-card-dot" style={{background: item.color}}/>
+                            <span className="services-card-name">{shortName(item.name)}</span>
+                            {item.kind === "custom" && <span className="services-card-ms">{formatMs(item.ms)}</span>}
                         </div>
                     ))}
                 </div>

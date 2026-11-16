@@ -1,9 +1,9 @@
 import {useEffect, useMemo, useRef, useState} from "react";
-import {geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath} from "d3-geo";
+import {geoDistance, geoGraticule10, geoOrthographic, geoPath} from "d3-geo";
 import {feature} from "topojson-client";
 import world from "world-atlas/countries-110m.json";
 import {t} from "i18next";
-import {countryName, describeLocation, formatMs, pingColor, placeName, stateColor} from "@/common/utils/ServiceUtil";
+import {countryName, placeName} from "@/common/utils/ServiceUtil";
 import "./styles.sass";
 
 const LAND = feature(world, world.objects.countries);
@@ -13,49 +13,9 @@ const IDLE = 4000; // after a drag, the globe waits this long before spinning ag
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 
-// Close enough to show the farthest place near the edge: all of them in Brazil makes the globe zoom in on Brazil
-const fitZoom = (points) => {
-    const home = points[0];
-    if (!home) return 1;
-    const farthest = Math.max(0.05, ...points.slice(1).map((point) => geoDistance([home.lon, home.lat], [point.lon, point.lat])));
-    return Math.min(4, Math.max(MIN_ZOOM, 0.7 / Math.sin(Math.min(farthest, Math.PI / 2))));
-};
-
 const cssColor = (element, value) => {
     const match = /^var\((--[\w-]+)\)$/.exec(value);
     return match ? getComputedStyle(element).getPropertyValue(match[1]).trim() || "#888" : value;
-};
-
-// Services answering from close to home (their address is registered far away) sit on a small ring around it
-const ringAround = (home, index, total) => {
-    const angle = (index / Math.max(total, 1)) * Math.PI * 2;
-    return {lat: home.lat + Math.sin(angle) * 1.6, lon: home.lon + Math.cos(angle) * 1.6};
-};
-
-// Everything that is drawn: home, and a line from it to each test server, service and added server
-const buildPoints = (data) => {
-    if (!data?.home) return [];
-    const home = data.home;
-    const nearby = (data.services || []).filter((service) => service.located === "nearby");
-    const points = [{kind: "home", ...home, color: "var(--accent-primary)", name: t("map.home"), detail: placeName(home)}];
-
-    for (const server of data.servers || []) if (server.lat !== undefined)
-        points.push({kind: "server", lat: server.lat, lon: server.lon, color: pingColor(server.ping), name: server.name,
-            detail: `${placeName(server)} · ${t("map.ping", {value: server.ping ?? "–"})} · ${t("map.tests", {count: server.tests})}`});
-
-    for (const service of data.services || []) {
-        const close = nearby.indexOf(service);
-        if (close < 0 && service.lat === undefined) continue;
-        const place = close >= 0 ? ringAround(home, close, nearby.length) : service;
-        points.push({kind: "service", lat: place.lat, lon: place.lon, color: stateColor(service.state), name: service.name,
-            state: service.state, near: close >= 0, estimated: service.located === "estimate",
-            detail: `${describeLocation(service)} · ${service.state === "down" ? t("map.legend.down") : formatMs(service.ms)}`});
-    }
-
-    for (const node of data.nodes || []) if (node.lat !== undefined)
-        points.push({kind: "node", lat: node.lat, lon: node.lon, color: "var(--accent-tertiary)", name: node.name,
-            detail: placeName(node)});
-    return points;
 };
 
 // Attacks around the world (optional layer): a red spot per city for the biggest attackers, and a softer one in the
@@ -67,17 +27,15 @@ const attackPoints = (attacks) => (attacks || []).map((spot) => ({
     detail: t("map.attacks.spot", {count: spot.attacks, attacks: spot.attacks.toLocaleString(), addresses: spot.addresses})
 }));
 
-export const Globe = ({data, attacks = null, showConnection = true, compact = false}) => {
+export const Globe = ({data, attacks = null, compact = false}) => {
     const wrapRef = useRef(null);
     const canvasRef = useRef(null);
     // The canvas fills the box; the globe is as big as the shorter side (zoomed in, it fills the whole box)
     const [box, setBox] = useState({width: 0, height: 0});
     const size = Math.min(box.width, box.height);
     const [hover, setHover] = useState(null);
-    const state = useRef({rotation: null, zoom: 1, fitted: false, dragging: null, lastDrag: 0, points: [], projection: null});
+    const state = useRef({rotation: null, zoom: 1, fitted: false, dragging: null, lastDrag: 0, projection: null});
 
-    // Each map on its own: the attacks one does not show this connection's places
-    state.current.points = showConnection ? buildPoints(data) : [];
     state.current.attacks = useMemo(() => {
         const spots = attackPoints(attacks);
         // Only the biggest spots glow and pulse; drawn last so they stay on top of the small ones
@@ -85,29 +43,16 @@ export const Globe = ({data, attacks = null, showConnection = true, compact = fa
         spots.forEach((spot) => spot.glows = biggest.has(spot));
         return [...spots.filter((spot) => !spot.glows), ...spots.filter((spot) => spot.glows)];
     }, [attacks]);
-    const showWorld = Boolean(attacks);
 
-    // Starts facing home, zoomed so that every place shows
+    // Starts with the whole world in view, turned towards this server
     const fit = () => {
         const current = state.current;
-        if (!data?.home) return;
-        current.zoom = fitZoom(current.points);
-        current.rotation = current.zoom > 1.3 ? [-data.home.lon, -data.home.lat] : [-data.home.lon + 25, -data.home.lat * 0.5 - 8];
+        current.zoom = 1;
+        current.rotation = data?.home ? [-data.home.lon + 25, -12] : [current.rotation?.[0] ?? 0, -12];
+        current.lastDrag = 0;
         current.fitted = true;
     };
-    if (!state.current.fitted && data?.home) {
-        fit();
-        if (showWorld) state.current.zoom = 1;
-    }
-
-    useEffect(() => {
-        const current = state.current;
-        if (showWorld) {
-            current.zoom = 1;
-            current.rotation = [current.rotation?.[0] ?? 0, -12];
-            current.lastDrag = 0;
-        } else if (current.fitted) fit();
-    }, [showWorld]);
+    if (!state.current.fitted && data?.home) fit();
 
     useEffect(() => {
         const observer = new ResizeObserver(([entry]) => {
@@ -211,98 +156,6 @@ export const Globe = ({data, attacks = null, showConnection = true, compact = fa
                 context.fill();
             });
 
-            const points = current.points;
-            const home = points[0];
-            if (!home) {
-                frame = requestAnimationFrame(draw);
-                return;
-            }
-
-            // Lines from home, with a dash moving along them: traffic going out
-            points.slice(1).forEach((point, index) => {
-                const line = {type: "LineString", coordinates: [[home.lon, home.lat], [point.lon, point.lat]]};
-                context.beginPath();
-                path(line);
-                context.strokeStyle = color(point.color);
-                context.globalAlpha = point.kind === "service" && point.state === "down" ? 0.9 : 0.55;
-                context.lineWidth = compact ? 1.2 : 1.6;
-                context.setLineDash([3, 6]);
-                context.lineDashOffset = -seconds * 18;
-                context.stroke();
-                context.setLineDash([]);
-                context.globalAlpha = 1;
-
-                const travel = geoInterpolate([home.lon, home.lat], [point.lon, point.lat])(((seconds * 0.35) + index * 0.37) % 1);
-                if (geoDistance(travel, center) < Math.PI / 2) {
-                    const [x, y] = projection(travel);
-                    context.beginPath();
-                    context.arc(x, y, compact ? 1.6 : 2.2, 0, Math.PI * 2);
-                    context.fillStyle = color(point.color);
-                    context.fill();
-                }
-            });
-
-            // Names beside the places, not on the small card: places closer than a few pixels share one label,
-            // and the ones right next to home are left to the tooltip so home's name stays readable
-            if (!compact) {
-                const [homeX, homeY] = projection([home.lon, home.lat]);
-                const labels = [];
-                points.slice(1).forEach((point) => {
-                    if (point.near || point.kind === "node" || !visible(point)) return;
-                    const [x, y] = projection([point.lon, point.lat]);
-                    if (Math.hypot(x - homeX, y - homeY) < 24) return;
-                    const close = labels.find((label) => Math.hypot(label.x - x, label.y - y) < 16);
-                    const name = point.estimated ? `≈ ${point.name}` : point.name;
-                    if (close) {
-                        if (!close.names.includes(name)) close.names.push(name);
-                    } else labels.push({x, y, names: [name]});
-                });
-                context.font = "500 11px Inter, sans-serif";
-                context.fillStyle = color("var(--subtext)");
-                labels.forEach(({x, y, names}) => context.fillText(names.join(", "), x + 7, y + 4));
-            }
-
-            // The places themselves, home last so it stays on top
-            [...points.slice(1), home].forEach((point) => {
-                if (!visible(point)) return;
-                const [x, y] = projection([point.lon, point.lat]);
-                const radius = point.kind === "home" ? (compact ? 4 : 5.5) : compact ? 2.8 : 4;
-                const pulse = point.kind === "home" || (point.kind === "service" && point.state === "down");
-                if (pulse) {
-                    const phase = (seconds % 2) / 2;
-                    context.beginPath();
-                    context.arc(x, y, radius + phase * radius * 3, 0, Math.PI * 2);
-                    context.strokeStyle = color(point.color);
-                    context.globalAlpha = 1 - phase;
-                    context.lineWidth = 1.5;
-                    context.stroke();
-                    context.globalAlpha = 1;
-                }
-                context.beginPath();
-                if (point.kind === "node") context.rect(x - radius, y - radius, radius * 2, radius * 2);
-                else context.arc(x, y, radius, 0, Math.PI * 2);
-                if (point.estimated) {
-                    // An estimated place is only a ring: the service is around there, not exactly there
-                    context.fillStyle = color("var(--darker-gray)");
-                    context.fill();
-                    context.lineWidth = 2;
-                    context.strokeStyle = color(point.color);
-                    context.stroke();
-                } else {
-                    context.fillStyle = color(point.color);
-                    context.fill();
-                    context.lineWidth = 1.5;
-                    context.strokeStyle = color("var(--darker-gray)");
-                    context.stroke();
-                }
-
-                if (!compact && (point.kind === "home" || point.kind === "node")) {
-                    context.font = "600 12px Inter, sans-serif";
-                    context.fillStyle = color("var(--white)");
-                    context.fillText(point.kind === "home" ? point.detail.split(",")[0] : point.name, x + radius + 4, y + 4);
-                }
-            });
-
             frame = requestAnimationFrame(draw);
         };
         frame = requestAnimationFrame(draw);
@@ -328,7 +181,7 @@ export const Globe = ({data, attacks = null, showConnection = true, compact = fa
         const box = canvasRef.current.getBoundingClientRect();
         const mouse = [event.clientX - box.left, event.clientY - box.top];
         const center = [-current.rotation[0], -current.rotation[1]];
-        const near = [...current.points, ...current.attacks].filter((point) => geoDistance([point.lon, point.lat], center) < Math.PI / 2)
+        const near = current.attacks.filter((point) => geoDistance([point.lon, point.lat], center) < Math.PI / 2)
             .map((point) => {
                 const [x, y] = current.projection([point.lon, point.lat]);
                 return {point, gap: Math.hypot(x - mouse[0], y - mouse[1]), x, y};
@@ -361,7 +214,7 @@ export const Globe = ({data, attacks = null, showConnection = true, compact = fa
 
     return (
         <div className={"globe" + (compact ? " globe-compact" : "")} ref={wrapRef}>
-            <canvas ref={canvasRef} style={{width: box.width, height: box.height}} aria-label={t("map.title")} role="img"
+            <canvas ref={canvasRef} style={{width: box.width, height: box.height}} aria-label={t("map.attacks.title")} role="img"
                     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
                     onPointerCancel={pointerUp} onPointerLeave={() => setHover(null)} onDoubleClick={fit}/>
             {!compact && (

@@ -24,7 +24,6 @@ import HourlyChart from "@/pages/Statistics/charts/HourlyChart.jsx";
 import ConsistencyChart from "@/pages/Statistics/charts/ConsistencyChart";
 import ConnectionChart from "@/pages/Statistics/charts/ConnectionChart";
 import ServicesCard from "@/pages/Statistics/charts/ServicesCard";
-import MapCard from "@/pages/Statistics/charts/MapCard";
 import AttacksCard from "@/pages/Statistics/charts/AttacksCard";
 import CombinedChart from "@/pages/Statistics/charts/CombinedChart";
 import Services from "@/pages/Services";
@@ -284,10 +283,8 @@ export const Statistics = () => {
                 return <CombinedChart labels={deferredStatistics.labels} data={deferredStatistics.data} failed={deferredStatistics.failed} errors={deferredStatistics.errors}/>;
             case 'services':
                 return <Services/>;
-            case 'map':
-                return <MapPage mode="connection"/>;
             case 'attacks':
-                return <MapPage mode="attacks"/>;
+                return <MapPage/>;
             case 'report':
                 return <Report from={formatDateParam(dateRange.from)} to={formatDateParam(dateRange.to)}/>;
             default:
@@ -308,7 +305,6 @@ export const Statistics = () => {
         avgUpload: <AverageChart title={t("statistics.values.up")} data={deferredStatistics.upload} onClick={() => setExpandedChart('avgUpload')}/>,
         combined: <CombinedChart labels={deferredStatistics.labels} data={deferredStatistics.data} failed={deferredStatistics.failed} errors={deferredStatistics.errors} onClick={() => setExpandedChart('combined')} compact/>,
         services: <ServicesCard onClick={() => setExpandedChart('services')}/>,
-        map: <MapCard onClick={() => setExpandedChart('map')}/>,
         attacks: <AttacksCard onClick={() => setExpandedChart('attacks')}/>
     };
 
@@ -364,7 +360,7 @@ export const Statistics = () => {
                 isOpen={!!expandedChart} 
                 onClose={() => setExpandedChart(null)}
                 isChart={['download', 'upload', 'ping', 'hourly', 'combined'].includes(expandedChart)}
-                wide={['services', 'map', 'attacks', 'report'].includes(expandedChart)}
+                wide={['services', 'attacks', 'report'].includes(expandedChart)}
             >
                 {expandedChart && renderChart(expandedChart)}
             </ChartModal>

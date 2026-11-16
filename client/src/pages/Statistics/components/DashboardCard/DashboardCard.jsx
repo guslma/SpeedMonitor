@@ -22,6 +22,16 @@ export const DashboardCard = ({card, index, editing, dragging, onChange, onDragS
         return () => window.removeEventListener("resize", onResize);
     }, []);
 
+    // A card that loads its data by itself (services, map...) grows after the first measure: measured again when
+    // what is inside it changes (not its text, which changes every refresh)
+    useEffect(() => {
+        const content = ref.current?.querySelector(":scope > .stats-container > .stats-content");
+        if (!content || typeof MutationObserver === "undefined") return;
+        const observer = new MutationObserver(() => setScreen((count) => count + 1));
+        observer.observe(content, {childList: true, subtree: true});
+        return () => observer.disconnect();
+    }, []);
+
     // Measure again, before painting, whenever the chosen height or the screen changes
     useLayoutEffect(() => {
         setScale(1);

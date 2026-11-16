@@ -30,7 +30,7 @@ export const AttacksCard = ({onClick}) => {
     return (
         <StatisticContainer title={t("dashboard.cards.attacks")} onClick={onClick}>
             <div className="attacks-card">
-                <div className="attacks-card-globe"><Globe data={null} attacks={spots} showConnection={false} compact/></div>
+                <div className="attacks-card-globe"><Globe data={null} attacks={spots} compact/></div>
                 {attacks?.total && <p>
                     <strong>{t("map.attacks.total", {addresses: attacks.total.addresses.toLocaleString(), countries: attacks.total.countries})}</strong>
                     {top && <span>{t("map.attacks.card_top", {country: countryName(top.cc, top.country)})}</span>}

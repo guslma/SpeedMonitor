@@ -730,7 +730,6 @@
       "combined": "Velocidade e ping",
       "hourly": "Velocidade por horário",
       "services": "Serviços",
-      "map": "Mapa da conexão",
       "attacks": "Ataques no mundo"
     },
     "resize": "Arraste para mudar o tamanho",
@@ -757,13 +756,12 @@
   },
   "services": {
     "title": "Serviços",
-    "description": "A cada 2 minutos o SpeedMonitor confere se estes serviços respondem pela sua internet. Se só um deles falha, o problema é dele, não da sua conexão.",
+    "description": "Os serviços que você acompanha mostram o que a própria empresa informa na página de status oficial. Você também pode adicionar seus próprios sites e aparelhos, que são testados daqui a cada 2 minutos.",
     "check_now": "Verificar agora",
     "monitor_off": "A verificação de serviços está desligada.",
     "turn_on": "Ligar",
     "turn_off": "Desligar a verificação de serviços",
-    "uptime": "{{value}}% no ar em 24 h",
-    "note": "As barras mostram as últimas 24 horas, uma por hora: verde respondeu, laranja lento, vermelho fora do ar, cinza sem internet.",
+    "note": "As barras mostram as últimas 24 horas, uma por hora. Nos de status oficial: verde funcionando, laranja problema em parte do serviço, vermelho fora do ar, azul manutenção. Nos sites e IPs adicionados: verde respondeu, laranja lento, vermelho fora do ar. Cinza: sem internet. O aviso oficial é escrito pela própria empresa, muitas vezes em inglês.",
     "since_minutes_one": "há {{count}} min",
     "since_minutes_other": "há {{count}} min",
     "since_hours_one": "há {{count}} h",
@@ -782,57 +780,96 @@
       "offline": "Sem internet: os serviços não estão sendo culpados.",
       "down_one": "{{names}} está fora do ar. O resto da internet funciona.",
       "down_other": "{{count}} serviços fora do ar: {{names}}. O resto da internet funciona.",
-      "slow_one": "{{names}} está lento.",
-      "slow_other": "{{count}} serviços lentos: {{names}}.",
-      "up": "Todos os serviços estão respondendo."
-    },
-    "edit": {
-      "button": "Editar lista",
-      "name": "Nome",
-      "url": "Endereço (ex.: www.exemplo.com)",
-      "remove": "Remover",
-      "add": "Adicionar serviço",
-      "error": "Não foi possível salvar a lista. Confira os nomes e endereços."
+      "up": "Todos os serviços estão funcionando.",
+      "unstable_one": "{{names}} está instável.",
+      "unstable_other": "{{count}} serviços instáveis: {{names}}.",
+      "maintenance_one": "Tudo funcionando. {{names}} está em manutenção.",
+      "maintenance_other": "Tudo funcionando. Em manutenção: {{names}}."
     },
     "card": {
       "altered": "{{ms}} · normal {{normal}}",
       "altered_summary_one": "{{count}} serviço está mais lento que o normal.",
       "altered_summary_other": "{{count}} serviços estão mais lentos que o normal."
-    }
+    },
+    "official": {
+      "notice": "Aviso oficial",
+      "open_page": "Abrir a página oficial",
+      "state": {
+        "up": "Funcionando",
+        "minor": "Problema em parte do serviço",
+        "major": "Fora do ar",
+        "maintenance": "Em manutenção",
+        "unknown": "Página oficial não respondeu",
+        "waiting": "Lendo a página oficial…"
+      }
+    },
+    "choose": "Escolher serviços",
+    "empty": "Nenhum serviço escolhido. Toque em “Escolher serviços” ou adicione um site ou IP.",
+    "source": {
+      "custom": "Adicionado por você",
+      "official": "Status oficial"
+    },
+    "pix": {
+      "notice": "problema no Pix informado por {{names}}",
+      "sources_one": "Segundo {{count}} empresa de pagamento",
+      "sources_other": "Segundo {{count}} empresas de pagamento"
+    },
+    "picker": {
+      "hint": "Toque nos serviços que você quer acompanhar (até {{max}}). Eles aparecem aqui e no card do painel.",
+      "search": "Procurar serviço…",
+      "count_one": "{{count}} escolhido",
+      "count_other": "{{count}} escolhidos",
+      "none_found": "Nenhum serviço com esse nome.",
+      "failed": "Não foi possível carregar a lista de serviços.",
+      "error": "Não foi possível salvar a escolha.",
+      "empty": "Nenhum serviço escolhido ainda."
+    },
+    "categories": {
+      "popular": "Populares",
+      "chosen": "Escolhidos",
+      "all": "Todos",
+      "social": "Redes e comunidades",
+      "video": "Vídeo e música",
+      "games": "Jogos",
+      "ai": "Inteligência artificial",
+      "communication": "E-mail e reuniões",
+      "productivity": "Trabalho",
+      "files": "Arquivos",
+      "sites": "Design e sites",
+      "shopping": "Lojas virtuais",
+      "payments": "Pagamentos e bancos",
+      "crypto": "Criptomoedas",
+      "marketing": "E-mail marketing",
+      "education": "Estudos",
+      "home": "Casa e aparelhos",
+      "security": "Senhas e segurança",
+      "cloud": "Nuvem e desenvolvimento"
+    },
+    "custom": {
+      "button": "Adicionar site ou IP",
+      "add_title": "Adicionar site ou IP",
+      "edit_title": "Editar",
+      "hint": "Um site (ex.: meusite.com.br) é testado abrindo a página. Um aparelho ou IP (ex.: 192.168.0.10 ou 192.168.0.10:8080) é testado conectando nele. Os dois a cada 2 minutos.",
+      "name": "Nome",
+      "name_placeholder": "Ex.: Câmera da garagem",
+      "address": "Site ou IP",
+      "address_placeholder": "meusite.com.br ou 192.168.0.10",
+      "as_site": "Será testado como site: a página precisa abrir.",
+      "as_device": "Será testado como aparelho: ele precisa responder na rede.",
+      "icon": "Ícone",
+      "icon_auto": "Logo do site",
+      "icon_image": "Enviar imagem",
+      "image_big": "A imagem ficou grande demais. Tente outra.",
+      "image_error": "Não foi possível abrir essa imagem.",
+      "remove": "Remover",
+      "add": "Adicionar",
+      "count": "{{count}} de {{max}} adicionados",
+      "error": "Não foi possível salvar. Confira o nome e o endereço."
+    },
+    "reorder": "Arraste para mudar a ordem (use as setas do teclado para mover)",
+    "reorder_error": "Não foi possível salvar a nova ordem."
   },
   "map": {
-    "title": "Mapa da conexão",
-    "home": "Sua conexão",
-    "description": "Para onde vai a sua internet a partir de {{city}}: de onde respondem os serviços verificados, os servidores dos testes de velocidade e os seus outros servidores.",
-    "description_unknown": "Para onde vai a sua internet: os serviços verificados, os servidores dos testes de velocidade e os seus outros servidores.",
-    "loading": "Carregando o mapa…",
-    "failed": "Não foi possível carregar o mapa.",
-    "services": "Serviços",
-    "servers": "Servidores dos testes (30 dias)",
-    "nodes": "Seus servidores",
-    "no_services": "Nenhum serviço verificado ainda.",
-    "no_servers": "Nenhum teste com servidor conhecido nos últimos 30 dias.",
-    "node_unknown": "Localização desconhecida",
-    "nearby": "Responde de perto (até {{km}} km)",
-    "ping": "ping {{value}} ms",
-    "tests_one": "{{count}} teste",
-    "tests_other": "{{count}} testes",
-    "card_summary": "A partir de {{city}} · {{count}} serviços no mapa",
-    "note": "Os locais vêm, nesta ordem: do nome do servidor (que costuma trazer o código do aeroporto da cidade), da Cloudflare, do endereço registrado (quando o tempo de resposta confirma) ou de uma estimativa pelo tempo de resposta, marcada com ≈ e um círculo vazado.",
-    "legend": {
-      "home": "Você",
-      "ok": "Normal",
-      "slow": "Lento",
-      "down": "Fora do ar",
-      "node": "Seus servidores",
-      "attack": "Ataques no mundo",
-      "estimate": "Local estimado",
-      "attack_city": "Ataques (cidade)",
-      "attack_country": "Ataques (país, vários endereços)"
-    },
-    "zoom_in": "Aproximar",
-    "zoom_out": "Afastar",
-    "zoom_fit": "Voltar para a sua região",
     "attacks": {
       "title": "Ataques no mundo hoje",
       "description": "Pontos vermelhos: de onde vêm os ataques registrados hoje por sensores espalhados pela internet. Não são ataques contra a sua conexão.",
@@ -851,10 +888,13 @@
       "pending_other": "Ainda localizando a cidade de {{count}} endereços: o mapa se completa sozinho em alguns minutos.",
       "card_top": "A maior parte vem de: {{country}}"
     },
-    "located": {
-      "name": "pelo nome do servidor ({{code}})",
-      "cloudflare": "pela Cloudflare ({{code}})",
-      "estimate": "estimado, responde tão rápido quanto {{name}}"
+    "loading": "Carregando o mapa…",
+    "zoom_fit": "Voltar para a sua região",
+    "zoom_in": "Aproximar",
+    "zoom_out": "Afastar",
+    "legend": {
+      "attack_city": "Ataques (cidade)",
+      "attack_country": "Ataques (país, vários endereços)"
     }
   }
 }

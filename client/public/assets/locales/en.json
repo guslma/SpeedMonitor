@@ -730,7 +730,6 @@
       "combined": "Speed and ping",
       "hourly": "Speed by hour",
       "services": "Services",
-      "map": "Connection map",
       "attacks": "Attacks worldwide"
     },
     "resize": "Drag to resize",
@@ -757,13 +756,12 @@
   },
   "services": {
     "title": "Services",
-    "description": "Every 2 minutes SpeedMonitor checks that these services answer through your internet. When only one of them fails, the problem is theirs, not your connection.",
+    "description": "The services you follow show what the company itself says on its official status page. You can also add your own sites and devices, checked from here every 2 minutes.",
     "check_now": "Check now",
     "monitor_off": "The services check is turned off.",
     "turn_on": "Turn on",
     "turn_off": "Turn off the services check",
-    "uptime": "{{value}}% up in 24 h",
-    "note": "The bars show the last 24 hours, one per hour: green answered, orange slow, red down, gray no internet.",
+    "note": "The bars show the last 24 hours, one per hour. For official status: green working, orange problem in part of the service, red down, blue maintenance. For the sites and IPs you added: green answered, orange slow, red down. Gray: no internet. The official notice is written by the company itself.",
     "since_minutes_one": "for {{count}} min",
     "since_minutes_other": "for {{count}} min",
     "since_hours_one": "for {{count}} h",
@@ -782,57 +780,96 @@
       "offline": "No internet: the services are not being blamed.",
       "down_one": "{{names}} is down. The rest of the internet works.",
       "down_other": "{{count}} services down: {{names}}. The rest of the internet works.",
-      "slow_one": "{{names}} is slow.",
-      "slow_other": "{{count}} slow services: {{names}}.",
-      "up": "All services are answering."
-    },
-    "edit": {
-      "button": "Edit list",
-      "name": "Name",
-      "url": "Address (e.g. www.example.com)",
-      "remove": "Remove",
-      "add": "Add service",
-      "error": "The list could not be saved. Check the names and addresses."
+      "up": "Every service is working.",
+      "unstable_one": "{{names}} is unstable.",
+      "unstable_other": "{{count}} unstable services: {{names}}.",
+      "maintenance_one": "Everything working. {{names}} is under maintenance.",
+      "maintenance_other": "Everything working. Under maintenance: {{names}}."
     },
     "card": {
       "altered": "{{ms}} · usually {{normal}}",
       "altered_summary_one": "{{count}} service is slower than usual.",
       "altered_summary_other": "{{count}} services are slower than usual."
-    }
+    },
+    "official": {
+      "notice": "Official notice",
+      "open_page": "Open the official page",
+      "state": {
+        "up": "Working",
+        "minor": "Problem in part of the service",
+        "major": "Down",
+        "maintenance": "Under maintenance",
+        "unknown": "Official page did not answer",
+        "waiting": "Reading the official page…"
+      }
+    },
+    "choose": "Choose services",
+    "empty": "No service chosen. Tap “Choose services” or add a site or IP.",
+    "source": {
+      "custom": "Added by you",
+      "official": "Official status"
+    },
+    "pix": {
+      "notice": "Pix problem reported by {{names}}",
+      "sources_one": "According to {{count}} payment company",
+      "sources_other": "According to {{count}} payment companies"
+    },
+    "picker": {
+      "hint": "Tap the services you want to follow (up to {{max}}). They show here and on the dashboard card.",
+      "search": "Search for a service…",
+      "count_one": "{{count}} chosen",
+      "count_other": "{{count}} chosen",
+      "none_found": "No service with that name.",
+      "failed": "The list of services could not be loaded.",
+      "error": "The choice could not be saved.",
+      "empty": "No service chosen yet."
+    },
+    "categories": {
+      "popular": "Popular",
+      "chosen": "Chosen",
+      "all": "All",
+      "social": "Social and communities",
+      "video": "Video and music",
+      "games": "Games",
+      "ai": "Artificial intelligence",
+      "communication": "Email and meetings",
+      "productivity": "Work",
+      "files": "Files",
+      "sites": "Design and sites",
+      "shopping": "Online stores",
+      "payments": "Payments and banks",
+      "crypto": "Crypto",
+      "marketing": "Email marketing",
+      "education": "Learning",
+      "home": "Home and devices",
+      "security": "Passwords and security",
+      "cloud": "Cloud and development"
+    },
+    "custom": {
+      "button": "Add site or IP",
+      "add_title": "Add a site or IP",
+      "edit_title": "Edit",
+      "hint": "A site (e.g. mysite.com) is checked by opening its page. A device or IP (e.g. 192.168.0.10 or 192.168.0.10:8080) is checked by connecting to it. Both every 2 minutes.",
+      "name": "Name",
+      "name_placeholder": "E.g. Garage camera",
+      "address": "Site or IP",
+      "address_placeholder": "mysite.com or 192.168.0.10",
+      "as_site": "Checked as a site: its page has to open.",
+      "as_device": "Checked as a device: it has to answer on the network.",
+      "icon": "Icon",
+      "icon_auto": "Site logo",
+      "icon_image": "Send an image",
+      "image_big": "The image is too big. Try another one.",
+      "image_error": "This image could not be opened.",
+      "remove": "Remove",
+      "add": "Add",
+      "count": "{{count}} of {{max}} added",
+      "error": "It could not be saved. Check the name and the address."
+    },
+    "reorder": "Drag to change the order (or move it with the arrow keys)",
+    "reorder_error": "The new order could not be saved."
   },
   "map": {
-    "title": "Connection map",
-    "home": "Your connection",
-    "description": "Where your internet goes from {{city}}: where the checked services answer from, the speed test servers and your other servers.",
-    "description_unknown": "Where your internet goes: the checked services, the speed test servers and your other servers.",
-    "loading": "Loading the map…",
-    "failed": "The map could not be loaded.",
-    "services": "Services",
-    "servers": "Speed test servers (30 days)",
-    "nodes": "Your servers",
-    "no_services": "No service checked yet.",
-    "no_servers": "No test with a known server in the last 30 days.",
-    "node_unknown": "Unknown location",
-    "nearby": "Answers from nearby (within {{km}} km)",
-    "ping": "ping {{value}} ms",
-    "tests_one": "{{count}} test",
-    "tests_other": "{{count}} tests",
-    "card_summary": "From {{city}} · {{count}} services on the map",
-    "note": "Places come, in this order: from the server name (which usually has the city airport code), from Cloudflare, from the registered address (when the response time agrees) or from an estimate by response time, marked with ≈ and a hollow circle.",
-    "legend": {
-      "home": "You",
-      "ok": "Normal",
-      "slow": "Slow",
-      "down": "Down",
-      "node": "Your servers",
-      "attack": "Attacks worldwide",
-      "estimate": "Estimated place",
-      "attack_city": "Attacks (city)",
-      "attack_country": "Attacks (country, several addresses)"
-    },
-    "zoom_in": "Zoom in",
-    "zoom_out": "Zoom out",
-    "zoom_fit": "Back to your area",
     "attacks": {
       "title": "Attacks worldwide today",
       "description": "Red spots: where the attacks recorded today by sensors across the internet come from. They are not attacks against your connection.",
@@ -851,10 +888,13 @@
       "pending_other": "Still placing {{count}} addresses on their cities: the map fills in by itself in a few minutes.",
       "card_top": "Most come from: {{country}}"
     },
-    "located": {
-      "name": "from the server name ({{code}})",
-      "cloudflare": "from Cloudflare ({{code}})",
-      "estimate": "estimated, answers as fast as {{name}}"
+    "loading": "Loading the map…",
+    "zoom_fit": "Back to your area",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "legend": {
+      "attack_city": "Attacks (city)",
+      "attack_country": "Attacks (country, several addresses)"
     }
   }
 }
