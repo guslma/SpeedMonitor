@@ -31,8 +31,12 @@ export const WelcomeDialog = ({open, onClose}) => {
         close();
     };
 
+    // The Ookla license comes before the optimal values, so the connection test there can use Ookla
+    const last = provider === "ookla" ? 4 : 3;
+    const dataStep = last;
+
     const continueStep = (close) => {
-        if (step === (provider === "ookla" ? 4 : 3)) {
+        if (step === last) {
             finish(close);
         } else {
             setAnimating(true);
@@ -48,14 +52,15 @@ export const WelcomeDialog = ({open, onClose}) => {
                     <div className={`welcome-inner ${animating ? 'slide-in' : ''}`}>
                         {step === 1 && <Greetings/>}
                         {step === 2 && <ProviderChooser provider={provider} setProvider={setProvider}/>}
-                        {step === 3 && <DataHelper ping={ping} setPing={setPing} download={download}
-                                                   setDownload={setDownload} upload={upload} setUpload={setUpload}/>}
-                        {step === 4 && provider === "ookla" && <OoklaLicense/>}
+                        {step === 3 && provider === "ookla" && <OoklaLicense/>}
+                        {step === dataStep && <DataHelper ping={ping} setPing={setPing} download={download}
+                                                          setDownload={setDownload} upload={upload} setUpload={setUpload}
+                                                          provider={provider}/>}
                     </div>
                     <div className="welcome-actions">
-                        <h3>{t("welcome.step")} {step}/{provider === "ookla" ? 4 : 3}</h3>
+                        <h3>{t("welcome.step")} {step}/{last}</h3>
                         <button className="dialog-btn" onClick={() => continueStep(forceClose)}>
-                            {step === (provider === "ookla" ? 4 : 3) ? t("dialog.done") : t("dialog.continue")}
+                            {step === last ? t("dialog.done") : t("dialog.continue")}
                         </button>
                     </div>
                 </div>

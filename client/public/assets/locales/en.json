@@ -594,6 +594,13 @@
     "description": "An unexpected error occurred. Please try again or go back to the home page.",
     "reload": "Reload Page"
   },
+  "connection_test": {
+      "button": "Test my connection now",
+      "running": "Testing… (up to 1 minute)",
+      "hint": "Runs a speed test and fills in the fields with the result. You can adjust them afterwards.",
+      "failed": "Could not run the test now. Check the internet and try again.",
+      "busy": "A test is already running. Wait for it to finish and try again."
+  },
   "optimal_values": {
     "title": "Optimal Values",
     "use_recommended": "Use recommended"
@@ -828,6 +835,7 @@
       "popular": "Popular",
       "chosen": "Chosen",
       "all": "All",
+      "internet": "Internet providers",
       "social": "Social and communities",
       "video": "Video and music",
       "games": "Games",

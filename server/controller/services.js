@@ -102,7 +102,7 @@ export const icons = async (keys) => {
     const items = [];
     for (const key of new Set(keys)) {
         const entry = key.startsWith("o:") && catalogEntry(key.slice(2));
-        if (entry) items.push({key, sources: [entry.site, entry.url].filter(Boolean)});
+        if (entry) items.push({key, sources: [entry.site, entry.statusLogo === false ? null : entry.url].filter(Boolean)});
         const own = key.startsWith("c:") && custom.find((service) => service.id === key.slice(2));
         if (own) {
             const goal = target(own.address);

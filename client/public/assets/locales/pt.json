@@ -594,6 +594,13 @@
     "description": "Ocorreu um erro inesperado. Por favor, tente novamente ou volte para a página inicial.",
     "reload": "Atualizar página"
   },
+  "connection_test": {
+      "button": "Testar minha conexão agora",
+      "running": "Testando… (até 1 minuto)",
+      "hint": "Faz um teste de velocidade e preenche os campos com o resultado. Depois você pode ajustar.",
+      "failed": "Não foi possível testar agora. Confira a internet e tente de novo.",
+      "busy": "Já tem um teste em andamento. Espere ele terminar e tente de novo."
+  },
   "optimal_values": {
     "title": "Valores ideais",
     "use_recommended": "Usar recomendados"
@@ -828,6 +835,7 @@
       "popular": "Populares",
       "chosen": "Escolhidos",
       "all": "Todos",
+      "internet": "Operadoras de internet",
       "social": "Redes e comunidades",
       "video": "Vídeo e música",
       "games": "Jogos",

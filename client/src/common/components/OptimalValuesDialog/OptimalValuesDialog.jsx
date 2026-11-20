@@ -7,6 +7,7 @@ import React, {useContext, useEffect, useState} from "react";
 import {jsonRequest, patchRequest} from "@/common/utils/RequestUtil";
 import {ConfigContext} from "@/common/contexts/Config";
 import {ToastNotificationContext} from "@/common/contexts/ToastNotification";
+import ConnectionTestButton from "@/common/components/ConnectionTestButton";
 
 export const OptimalValuesDialog = ({open, onClose}) => {
     const [config, reloadConfig] = useContext(ConfigContext);
@@ -90,6 +91,11 @@ export const OptimalValuesDialog = ({open, onClose}) => {
                                            value={upload} onChange={(e) => setUpload(e.target.value)}/>
                                 </div>
                             </div>
+                            <ConnectionTestButton className="optimal-values-test" onResult={(result) => {
+                                setPing(String(result.ping));
+                                setDownload(String(result.download));
+                                setUpload(String(result.upload));
+                            }}/>
                         </div>
                     </DialogBody>
                     <DialogFooter>

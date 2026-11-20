@@ -2,8 +2,16 @@ import "./styles.sass";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faArrowDown, faArrowUp, faTableTennis} from "@fortawesome/free-solid-svg-icons";
 import {t} from "i18next";
+import ConnectionTestButton from "@/common/components/ConnectionTestButton";
+import {patchRequest} from "@/common/utils/RequestUtil";
 
-export const DataHelper = ({setDownload, download, ping, setPing, upload, setUpload}) => {
+export const DataHelper = ({setDownload, download, ping, setPing, upload, setUpload, provider}) => {
+    const fill = (result) => {
+        setPing(result.ping);
+        setDownload(result.download);
+        setUpload(result.upload);
+    };
+
     return (
         <div className="data-helper">
             <h2>{t("welcome.data_title")}</h2>
@@ -44,6 +52,9 @@ export const DataHelper = ({setDownload, download, ping, setPing, upload, setUpl
                             value={upload} onChange={(e) => setUpload(e.target.value)}/>
                 </div>
             </div>
+
+            <ConnectionTestButton onResult={fill} className="data-helper-test"
+                                  beforeRun={() => patchRequest("/config/provider", {value: provider})}/>
         </div>
     )
 }

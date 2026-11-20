@@ -4,6 +4,9 @@
 // site: where the logo comes from when the status page does not have a good one.
 
 const page = (id, name, category, url, extra = {}) => ({id, name, category, type: "statuspage", url, ...extra});
+// statusLogo false: the logo only from the provider's site (the IODA page would give every provider IODA's logo)
+const isp = (id, name, entities, site, extra = {}) =>
+    ({id, name, category: "internet", type: "ioda", entities, url: "https://ioda.inetintel.cc.gatech.edu/" + entities[0], site, statusLogo: false, ...extra});
 const meta = (id, name, category, org, site, extra = {}) =>
     ({id, name, category, type: "meta", org, url: "https://metastatus.com/#" + org, site, ...extra});
 
@@ -22,6 +25,44 @@ export const PIX_SOURCES = [
 ];
 
 export const STATUS_CATALOG = [
+
+    // Internet providers (IODA, Georgia Tech, from each provider's networks): no provider publishes its own status, so this
+    // is what tells "my provider is down" apart from "only this service is down"
+    isp("vivo", "Vivo (Brasil)", ["asn/26599", "asn/18881"], "https://www.vivo.com.br", {popular: true}),
+    isp("claro", "Claro (Brasil)", ["asn/28573", "asn/4230"], "https://www.claro.com.br", {popular: true}),
+    isp("tim", "TIM (Brasil)", ["asn/26615"], "https://www.tim.com.br", {popular: true}),
+    isp("oi", "Oi / V.tal (Brasil)", ["asn/7738", "asn/8167"], "https://www.oi.com.br"),
+    isp("algar", "Algar Telecom (Brasil)", ["asn/16735"], "https://algartelecom.com.br"),
+    isp("brisanet", "Brisanet (Brasil)", ["asn/28126"], "https://www.brisanet.com.br"),
+    isp("starlink", "Starlink", ["asn/14593"], "https://www.starlink.com", {popular: true}),
+    isp("comcast", "Xfinity / Comcast (EUA)", ["asn/7922"], "https://www.xfinity.com"),
+    isp("atandt", "AT&T (EUA)", ["asn/7018"], "https://www.att.com"),
+    isp("verizon", "Verizon (EUA)", ["asn/701"], "https://www.verizon.com"),
+    isp("spectrum", "Spectrum (EUA)", ["asn/20115"], "https://www.spectrum.com"),
+    isp("tmobileus", "T-Mobile (EUA)", ["asn/21928"], "https://www.t-mobile.com"),
+    isp("meo", "MEO (Portugal)", ["asn/3243"], "https://www.meo.pt"),
+    isp("nos", "NOS (Portugal)", ["asn/2860"], "https://www.nos.pt"),
+    isp("vodafonept", "Vodafone (Portugal)", ["asn/12353"], "https://www.vodafone.pt"),
+    isp("movistares", "Movistar (Espanha)", ["asn/3352"], "https://www.movistar.es"),
+    isp("orangees", "Orange (Espanha)", ["asn/12479"], "https://www.orange.es"),
+    isp("telekomde", "Telekom (Alemanha)", ["asn/3320"], "https://www.telekom.de"),
+    isp("vodafonede", "Vodafone (Alemanha)", ["asn/3209"], "https://www.vodafone.de"),
+    isp("orangefr", "Orange (França)", ["asn/3215"], "https://www.orange.fr"),
+    isp("btuk", "BT (Reino Unido)", ["asn/2856"], "https://www.bt.com"),
+    isp("virginmedia", "Virgin Media (Reino Unido)", ["asn/5089"], "https://www.virginmedia.com"),
+    isp("telmex", "Telmex (México)", ["asn/8151"], "https://telmex.com"),
+    isp("movistarar", "Movistar (Argentina)", ["asn/22927"], "https://www.movistar.com.ar"),
+    isp("personalar", "Personal / Telecom (Argentina)", ["asn/7303"], "https://www.personal.com.ar"),
+    isp("entelcl", "Entel (Chile)", ["asn/27651"], "https://www.entel.cl"),
+    isp("vtr", "VTR (Chile)", ["asn/22047"], "https://vtr.com"),
+    isp("movistarpe", "Movistar (Peru)", ["asn/6147"], "https://www.movistar.com.pe"),
+    isp("clarope", "Claro (Peru)", ["asn/12252"], "https://www.claro.com.pe"),
+    isp("claroco", "Claro (Colômbia)", ["asn/10620"], "https://www.claro.com.co"),
+    isp("tigoune", "Tigo UNE (Colômbia)", ["asn/13489"], "https://www.tigo.com.co"),
+    isp("movistarco", "Movistar (Colômbia)", ["asn/3816"], "https://www.movistar.co"),
+    isp("antel", "Antel (Uruguai)", ["asn/6057"], "https://www.antel.com.uy"),
+    isp("movistaruy", "Movistar (Uruguai)", ["asn/19422"], "https://www.movistar.com.uy"),
+    isp("clarodo", "Claro (República Dominicana)", ["asn/6400"], "https://www.claro.com.do"),
 
     // Pix, as the payment companies tell it
     {id: "pix", name: "Pix", category: "payments", type: "pix", url: "https://www.bcb.gov.br/estabilidadefinanceira/pix", site: "https://www.bcb.gov.br", popular: true},
@@ -58,6 +99,9 @@ export const STATUS_CATALOG = [
     // Social networks and communities
     page("discord", "Discord", "social", "https://discordstatus.com", {popular: true}),
     page("reddit", "Reddit", "social", "https://www.redditstatus.com", {popular: true}),
+    page("linkedin", "LinkedIn", "social", "https://www.linkedin-status.com", {site: "https://www.linkedin.com"}),
+    page("pinterest", "Pinterest", "social", "https://www.pintereststatus.com", {site: "https://www.pinterest.com"}),
+    {id: "bluesky", name: "Bluesky", category: "social", type: "instatus", url: "https://status.bsky.app", site: "https://bsky.app"},
     page("medium", "Medium", "social", "https://status.medium.com", {site: "https://medium.com"}),
     page("substack", "Substack", "social", "https://status.substack.com", {site: "https://substack.com"}),
     page("patreon", "Patreon", "social", "https://status.patreon.com", {site: "https://www.patreon.com"}),
@@ -66,6 +110,7 @@ export const STATUS_CATALOG = [
     page("trustpilot", "Trustpilot", "social", "https://status.trustpilot.com", {site: "https://www.trustpilot.com"}),
 
     // Video and music
+    {id: "netflix", name: "Netflix", category: "video", type: "netflix", url: "https://help.netflix.com/pt/is-netflix-down", site: "https://www.netflix.com", popular: true},
     page("twitch", "Twitch", "video", "https://status.twitch.com", {popular: true, site: "https://www.twitch.tv"}),
     page("vimeo", "Vimeo", "video", "https://www.vimeostatus.com", {site: "https://vimeo.com"}),
     page("dailymotion", "Dailymotion", "video", "https://status.dailymotion.com", {site: "https://www.dailymotion.com"}),
@@ -75,6 +120,12 @@ export const STATUS_CATALOG = [
 
     // Games
     page("epicgames", "Epic Games (Fortnite)", "games", "https://status.epicgames.com", {popular: true, site: "https://store.epicgames.com"}),
+    {id: "xbox", name: "Xbox (Xbox network)", category: "games", type: "xbox", url: "https://support.xbox.com/pt-BR/xbox-live-status", site: "https://www.xbox.com", popular: true},
+    {id: "nintendo", name: "Nintendo Switch Online", category: "games", type: "nintendo", url: "https://www.nintendo.co.jp/netinfo/pt_BR/index.html", site: "https://www.nintendo.com"},
+    {id: "lol", name: "League of Legends (servidor BR)", category: "games", type: "riot", feed: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/br1.json",
+        url: "https://status.riotgames.com/lol?region=br1&locale=pt_BR", site: "https://www.leagueoflegends.com", popular: true},
+    {id: "valorant", name: "Valorant (servidor BR)", category: "games", type: "riot", feed: "https://valorant.secure.dyn.riotcdn.net/channels/public/x/status/br.json",
+        url: "https://status.riotgames.com/valorant?region=br&locale=pt_BR", site: "https://playvalorant.com"},
     page("geforcenow", "GeForce NOW", "games", "https://status.geforcenow.com", {site: "https://www.nvidia.com"}),
     page("hypixel", "Hypixel (Minecraft)", "games", "https://status.hypixel.net", {site: "https://hypixel.net"}),
     page("zwift", "Zwift", "games", "https://status.zwift.com", {site: "https://www.zwift.com"}),
@@ -85,6 +136,7 @@ export const STATUS_CATALOG = [
     page("openai", "ChatGPT (OpenAI)", "ai", "https://status.openai.com", {popular: true, site: "https://chatgpt.com"}),
     page("claude", "Claude", "ai", "https://status.claude.com", {popular: true, site: "https://claude.ai"}),
     page("perplexity", "Perplexity", "ai", "https://status.perplexity.com", {site: "https://www.perplexity.ai"}),
+    page("cursor", "Cursor", "ai", "https://status.cursor.com", {site: "https://cursor.com"}),
     page("mistral", "Mistral AI", "ai", "https://status.mistral.ai", {site: "https://mistral.ai"}),
     page("poe", "Poe", "ai", "https://status.poe.com", {site: "https://poe.com"}),
     page("elevenlabs", "ElevenLabs", "ai", "https://status.elevenlabs.io", {site: "https://elevenlabs.io"}),
@@ -261,7 +313,7 @@ export const STATUS_CATALOG = [
     page("alchemy", "Alchemy", "cloud", "https://status.alchemy.com", {site: "https://www.alchemy.com"})
 ];
 
-export const STATUS_CATEGORIES = ["social", "video", "games", "ai", "communication", "productivity", "files", "sites",
+export const STATUS_CATEGORIES = ["internet", "social", "video", "games", "ai", "communication", "productivity", "files", "sites",
     "shopping", "payments", "crypto", "marketing", "education", "home", "security", "cloud"];
 
 // What a new installation follows

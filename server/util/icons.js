@@ -96,6 +96,20 @@ const shrinkIco = (bytes) => {
     return {type: "image/x-icon", bytes: Buffer.concat([header, data])};
 };
 
+// The logos are shown on a light tile: an SVG that turns white in dark mode would disappear, so its dark mode rules go
+const lightSvg = (bytes) => {
+    const text = bytes.toString("utf8");
+    let out = "", at = 0;
+    for (const match of text.matchAll(/@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{/gi)) {
+        if (match.index < at) continue;
+        let depth = 1, i = match.index + match[0].length;
+        while (i < text.length && depth > 0) depth += text[i] === "{" ? 1 : text[i] === "}" ? -1 : 0, i++;
+        out += text.slice(at, match.index);
+        at = i;
+    }
+    return at ? Buffer.from(out + text.slice(at)) : bytes;
+};
+
 const getImage = async (url) => {
     const res = await fetch(url, {headers: HEADERS, redirect: "follow", signal: AbortSignal.timeout(8000)});
     if (!res.ok) return null;
@@ -103,6 +117,7 @@ const getImage = async (url) => {
     if (!bytes.length || bytes.length > 2 * 1024 * 1024) return null;
     let image = sniff(bytes) && {type: sniff(bytes), bytes};
     if (image?.type === "image/x-icon") image = shrinkIco(bytes);
+    if (image?.type === "image/svg+xml") image = {type: image.type, bytes: lightSvg(bytes)};
     return image && image.bytes.length <= MAX_BYTES ? image : null;
 };
 

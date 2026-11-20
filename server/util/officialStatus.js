@@ -217,7 +217,151 @@ const meta = async (entry) => {
     };
 };
 
-const READERS = {statuspage, google, apple, microsoft, slack, aws, playstation, pix, meta};
+const upNow = (entry) => ({state: "up", title: null, since: null, link: entry.url, problems: 0});
+
+// Riot Games (League of Legends, Valorant): one server's incidents and maintenances, with titles in several languages.
+// incident_severity is info, warning or critical; a maintenance counts while it is in progress.
+const riot = async (entry) => {
+    const data = await getJson(entry.feed);
+    const title = (item) => {
+        const titles = item.titles || [];
+        return (titles.find((t) => t.locale === "pt_BR") || titles.find((t) => t.locale === "en_US") || titles[0])?.content || null;
+    };
+    const incidents = (data.incidents || []).filter(recent);
+    const maintenances = (data.maintenances || []).filter((item) => item.maintenance_status === "in_progress" && recent(item));
+    if (!incidents.length && !maintenances.length) return upNow(entry);
+    const states = [...incidents.map((item) => item.incident_severity === "critical" ? "major" : "minor"),
+        ...maintenances.map(() => "maintenance")];
+    const shown = incidents.find((item) => item.incident_severity === "critical") || incidents[0] || maintenances[0];
+    return {
+        state: worst(states),
+        title: title(shown),
+        since: earliest([...incidents, ...maintenances].map((item) => item.created_at)),
+        link: entry.url,
+        problems: incidents.length + maintenances.length
+    };
+};
+
+// Xbox: the same XML the Xbox status page reads, in Portuguese. Each scenario (sign in, multiplayer, store...) says
+// "None" when all is well, or how it is affected.
+const xbox = async (entry) => {
+    const res = await fetch("https://xnotify.xboxlive.com/servicestatusv6/BR/pt-BR",
+        {headers: {...HEADERS, accept: "application/xml"}, signal: AbortSignal.timeout(TIMEOUT)});
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xml = await res.text();
+    if (!xml.includes("<ServiceStatus")) throw new Error("Not the Xbox status");
+    const bad = [...xml.matchAll(/<Scenario>([\s\S]*?)<\/Scenario>/g)].map(([, block]) => ({
+        status: block.match(/<Status><Name>([^<]*)<\/Name>/)?.[1] || "None",
+        name: block.match(/<\/Status><Name>([^<]*)<\/Name>/)?.[1] || null
+    })).filter((scenario) => scenario.status !== "None");
+    if (!bad.length) return upNow(entry);
+    return {
+        state: worst(bad.map((scenario) => /major|outage/i.test(scenario.status) ? "major" : "minor")),
+        title: [...new Set(bad.map((scenario) => scenario.name).filter(Boolean))].slice(0, 4).join(", ") || null,
+        since: null,
+        link: entry.url,
+        problems: bad.length
+    };
+};
+
+// Nintendo: the network status file its page reads. As that page does: a trouble with event_status "1" is happening
+// now ("0" is over); a maintenance with "1" or "2" is going on ("0" is coming, "3" is done).
+const nintendo = async (entry) => {
+    const data = await getJson("https://www.nintendo.co.jp/netinfo/pt_BR/status.json");
+    const troubles = (data.operational_statuses || []).filter((item) => item.event_status === "1");
+    const maintenances = (data.temporary_maintenances || []).filter((item) => ["1", "2"].includes(item.event_status));
+    if (!troubles.length && !maintenances.length) return upNow(entry);
+    const what = (item) => [item.software_title, ...(item.services || [])].filter(Boolean)[0] || (item.platform || []).join(", ") || null;
+    return {
+        // A trouble that is not about one game or service is the whole network
+        state: worst([...troubles.map((item) => item.software_title || item.services?.length ? "minor" : "major"),
+            ...maintenances.map(() => "maintenance")]),
+        title: what(troubles[0] || maintenances[0]),
+        since: null,
+        link: entry.url,
+        problems: troubles.length + maintenances.length
+    };
+};
+
+// Instatus pages (Bluesky): /summary.json says UP, HASISSUES or UNDERMAINTENANCE, with the open incidents and maintenances
+const instatus = async (entry) => {
+    const data = await getJson(entry.url.replace(/\/+$/, "") + "/summary.json");
+    const incidents = data.activeIncidents || [];
+    const maintenances = data.activeMaintenances || [];
+    const status = data.page?.status || "UP";
+    if (status === "UP" && !incidents.length && !maintenances.length) return upNow(entry);
+    const state = incidents.length ? worst(incidents.map((item) => /major/i.test(item.impact) ? "major" : "minor"))
+        : maintenances.length || status === "UNDERMAINTENANCE" ? "maintenance" : "minor";
+    const shown = incidents[0] || maintenances[0];
+    return {
+        state,
+        title: shown?.name || null,
+        since: earliest([...incidents, ...maintenances].map((item) => item.started || item.start)),
+        link: shown?.url || entry.url,
+        problems: incidents.length + maintenances.length
+    };
+};
+
+// Netflix: its help page "Is Netflix down?" lists the notifications its own site serves; the ones marked as a down
+// notification are a streaming outage (none: Netflix is working)
+const netflix = async (entry) => {
+    const list = (await getJson("https://help.netflix.com/api/notifications")).filter((item) => item.downNotification);
+    if (!list.length) return upNow(entry);
+    const text = (html) => html?.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, "").trim() || firstLine(html?.replace(/<[^>]+>/g, "\n"));
+    return {
+        state: worst(list.map((item) => /warn|info/i.test(item.level) ? "minor" : "major")),
+        title: text(list[0].cannedMessage),
+        since: null,
+        link: entry.url,
+        problems: list.length
+    };
+};
+
+// Internet provider outages (IODA, Georgia Tech): its alerts for the provider's networks (ASNs). An alert
+// opens with "critical" and closes with "normal", one series per data source (BGP routes, active probing, network
+// telescope, Google traffic). Small dips are left out: they come and go and some last days without anyone noticing.
+const IODA = "https://api.ioda.inetintel.cc.gatech.edu/v2";
+const IODA_SOURCES = {bgp: "BGP", "ping-slash24": "Ping", "merit-nt": "Telescópio", gtr: "Google"};
+const IODA_MIN_DROP = 0.1;
+const IODA_MAJOR_DROP = 0.4;
+const IODA_MAX_AGE = 2 * 86400000;
+
+// One request at a time, a little apart: following several states or providers must not flood IODA
+let iodaQueue = Promise.resolve();
+const iodaGet = (url) => {
+    const answer = iodaQueue.then(() => getJson(url));
+    iodaQueue = answer.catch(() => {}).then(() => new Promise((done) => setTimeout(done, 400)));
+    return answer;
+};
+
+const ioda = async (entry) => {
+    const until = Math.floor(Date.now() / 1000);
+    const from = until - 14 * 86400;
+    const open = [];
+    for (const entity of entry.entities) {
+        const [type, code] = entity.split("/");
+        const alerts = (await iodaGet(`${IODA}/outages/alerts?entityType=${type}&entityCode=${code}&from=${from}&until=${until}&limit=2000`)).data || [];
+        const last = new Map();
+        for (const alert of [...alerts].sort((a, b) => a.time - b.time)) last.set(alert.datasource, alert);
+        for (const alert of last.values()) {
+            if (alert.level === "normal" || Date.now() - alert.time * 1000 > IODA_MAX_AGE) continue;
+            const drop = alert.historyValue > 0 ? 1 - alert.value / alert.historyValue : 0;
+            if (drop >= IODA_MIN_DROP) open.push({...alert, drop});
+        }
+    }
+    if (!open.length) return upNow(entry);
+    const sources = [...new Set(open.map((alert) => alert.datasource))];
+    const biggest = Math.max(...open.map((alert) => alert.drop));
+    return {
+        state: biggest >= IODA_MAJOR_DROP || sources.length >= 2 ? "major" : "minor",
+        title: sources.map((source) => IODA_SOURCES[source] || source).join(", ") + ` · −${Math.round(biggest * 100)}%`,
+        since: earliest(open.map((alert) => new Date(alert.time * 1000))),
+        link: entry.url,
+        problems: open.length
+    };
+};
+
+const READERS = {statuspage, google, apple, microsoft, slack, aws, playstation, pix, meta, riot, xbox, nintendo, instatus, netflix, ioda};
 
 export const readStatus = async (entry, options) => {
     try {
