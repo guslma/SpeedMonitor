@@ -816,6 +816,10 @@
       "custom": "Adicionado por você",
       "official": "Status oficial"
     },
+    "ioda": {
+      "source": "Segundo o IODA (Georgia Tech)",
+      "notice": "Queda detectada pelo IODA: {{details}}"
+    },
     "pix": {
       "notice": "problema no Pix informado por {{names}}",
       "sources_one": "Segundo {{count}} empresa de pagamento",

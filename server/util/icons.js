@@ -7,7 +7,8 @@ import path from 'node:path';
 const DIR = path.join("data", "icons");
 const INDEX = path.join(DIR, "index.json");
 const KEEP = 30 * 86400000;
-const RETRY = 86400000;
+// A failed lookup is tried again within the hour: some sites fail now and then when several logos load at once
+const RETRY = 3600000;
 const MAX_BYTES = 150 * 1024;
 const PARALLEL = 6;
 const HEADERS = {"user-agent": "Mozilla/5.0 (compatible; SpeedMonitor)", "accept": "text/html,image/*,*/*"};
@@ -125,6 +126,12 @@ const getImage = async (url) => {
 const findIcon = async (sources) => {
     for (const source of sources) {
         try {
+            // The address of the logo itself (catalog "icon"): taken as it is
+            if (/\.(ico|png|svg|webp|jpe?g)(\?|$)/i.test(source)) {
+                const image = await getImage(source).catch(() => null);
+                if (image) return image;
+                continue;
+            }
             const res = await fetch(source, {headers: HEADERS, redirect: "follow", signal: AbortSignal.timeout(8000)});
             const html = res.ok && (res.headers.get("content-type") || "").includes("html") ? (await res.text()).slice(0, 500000) : "";
             const candidates = [...iconLinks(html, res.url || source).map((link) => link.url), new URL("/favicon.ico", res.url || source).toString()];

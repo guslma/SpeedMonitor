@@ -5,7 +5,7 @@ import {faArrowsRotate, faArrowUpRightFromSquare, faBars, faListCheck, faPen, fa
 import {jsonRequest, patchRequest, postRequest} from "@/common/utils/RequestUtil";
 import {ConfigContext} from "@/common/contexts/Config";
 import {ToastNotificationContext} from "@/common/contexts/ToastNotification";
-import {describeEverything, mergeServices, officialColor, officialNotice, stateColor} from "@/common/utils/ServiceUtil";
+import {mergeServices, officialColor, officialNotice, stateColor} from "@/common/utils/ServiceUtil";
 import ServiceLogo from "@/common/components/ServiceLogo";
 import ServicePicker from "./ServicePicker";
 import CustomServiceForm from "./CustomServiceForm";
@@ -35,7 +35,7 @@ const HourBars = ({hours, color}) => (
 
 // One line of the list: the logo, the name, where the information comes from (added by hand and checked from here,
 // or the company's own notice, with its official page beside the name), the state, and the last 24 hours
-// grip: the handle to move it (only the ones without a problem: those stay on top until it is solved), or null
+// grip: the handle to move it
 const ServiceRow = ({item, onEdit, grip, dragging}) => {
     const problem = item.rank < 3;
     const notice = item.kind === "official" ? officialNotice(item) : null;
@@ -49,7 +49,6 @@ const ServiceRow = ({item, onEdit, grip, dragging}) => {
             <ServiceLogo kind={item.kind === "custom" ? "c" : "o"} id={item.id} name={item.name} size="2.2rem" icon={item.icon}/>
             <div className="service-text">
                 <strong>
-                    <span className={"service-dot" + (item.rank === 0 ? " service-dot-down" : "")} style={{background: item.color}}/>
                     {item.name}
                     {onEdit && <button className="service-edit" onClick={() => onEdit(item.id)}
                                        title={t("services.custom.edit_title")} aria-label={t("services.custom.edit_title") + ": " + item.name}>
@@ -63,7 +62,7 @@ const ServiceRow = ({item, onEdit, grip, dragging}) => {
                 {item.kind === "custom"
                     ? <span><span className="service-source">{t("services.source.custom")} · </span>{shownAddress(item.address)}</span>
                     : <span className={notice && problem ? "official-notice" : ""} title={notice || undefined}>
-                        {notice && problem ? `${t("services.official.notice")}: ${notice}` : notice || t("services.source.official")}</span>}
+                        {notice && problem && item.source !== "ioda" ? `${t("services.official.notice")}: ${notice}` : notice || t("services.source.official")}</span>}
             </div>
             <div className="service-state">
                 <ServiceState item={item}/>
@@ -73,7 +72,7 @@ const ServiceRow = ({item, onEdit, grip, dragging}) => {
     );
 };
 
-// Opened from the dashboard card, in a modal: every service chosen, the ones with a problem on top
+// Opened from the dashboard card, in a modal: every service chosen, in the order the user arranged
 export const Services = () => {
     const [config, reloadConfig] = useContext(ConfigContext);
     const updateToast = useContext(ToastNotificationContext);
@@ -125,10 +124,8 @@ export const Services = () => {
     };
 
     const items = mergeServices(data && {...data, order: order || data.order});
-    const problems = items.filter((item) => item.rank < 3).sort((a, b) => a.rank - b.rank);
-    const fine = items.filter((item) => item.rank === 3);
 
-    // Puts one service in place of another, in the whole order (the ones with a problem keep their own place there)
+    // Puts one service in place of another, in the whole order
     const moveTo = (list, id, target) => {
         const next = list.filter((other) => other !== id);
         const at = next.indexOf(target);
@@ -155,7 +152,7 @@ export const Services = () => {
             const move = (moved) => {
                 const row = document.elementFromPoint(moved.clientX, moved.clientY)?.closest(".service-row-sortable");
                 const over = row?.dataset.service;
-                if (over && over !== item.id && fine.some((other) => other.id === over))
+                if (over && over !== item.id && items.some((other) => other.id === over))
                     setOrder((current) => moveTo(current, item.id, over));
                 if (box) {
                     const area = box.getBoundingClientRect();
@@ -178,8 +175,8 @@ export const Services = () => {
         onKeyDown: (event) => {
             if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
             event.preventDefault();
-            const index = fine.findIndex((other) => other.id === item.id);
-            const target = fine[index + (event.key === "ArrowUp" ? -1 : 1)];
+            const index = items.findIndex((other) => other.id === item.id);
+            const target = items[index + (event.key === "ArrowUp" ? -1 : 1)];
             if (!target) return;
             const next = moveTo(order, item.id, target.id);
             setOrder(next);
@@ -187,7 +184,6 @@ export const Services = () => {
             requestAnimationFrame(() => document.querySelector(`[data-service="${item.id}"] .service-grip`)?.focus());
         }
     });
-    const overall = describeEverything(items);
 
     return (
         <div className="services-page">
@@ -227,13 +223,12 @@ export const Services = () => {
                         {canEdit && <button className="dialog-btn" onClick={toggleMonitor}>{t("services.turn_on")}</button>}
                     </div>
                 )}
-                {data && data.monitor && <div className={"services-banner services-banner-" + overall.tone}>{overall.text}</div>}
 
                 {data && <div className="services-list">
                     {items.length === 0 && <p className="services-note">{t("services.empty")}</p>}
-                    {[...problems, ...fine].map((item) => <ServiceRow key={item.kind + item.id} item={item}
+                    {items.map((item) => <ServiceRow key={item.kind + item.id} item={item}
                                                                               onEdit={canEdit && item.kind === "custom" ? setAdding : null}
-                                                                              grip={!canEdit || items.length < 2 ? undefined : item.rank < 3 ? null : gripFor(item)}
+                                                                              grip={!canEdit || items.length < 2 ? undefined : gripFor(item)}
                                                                               dragging={dragging === item.id}/>)}
                     {items.length > 0 && <p className="services-note">{t("services.note")}</p>}
                 </div>}

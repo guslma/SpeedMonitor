@@ -77,10 +77,12 @@ export const official = async () => {
         where: {service: {[Op.like]: "o:%"}, time: {[Op.gte]: new Date(now - 24 * HOUR).toISOString()}},
         order: [["time", "ASC"]], attributes: ["service", "time", "state"], raw: true
     });
-    return parseStatusPages(await config.getValue("statusPages")).map(({id, name, category, url}) => {
+    return parseStatusPages(await config.getValue("statusPages")).map(({id, name, category, url, type}) => {
         const list = rows.filter((row) => row.service === "o:" + id);
         return {
             id, name, category, url, state: null, title: null, since: null, link: url, problems: 0, checked: null,
+            // Internet providers come from IODA (research), not from a page of the provider
+            source: type === "ioda" ? "ioda" : "official",
             ...results.get(id),
             hours: hourly(list, OFFICIAL_WEIGHT, now)
         };
@@ -102,7 +104,7 @@ export const icons = async (keys) => {
     const items = [];
     for (const key of new Set(keys)) {
         const entry = key.startsWith("o:") && catalogEntry(key.slice(2));
-        if (entry) items.push({key, sources: [entry.site, entry.statusLogo === false ? null : entry.url].filter(Boolean)});
+        if (entry) items.push({key, sources: [entry.icon, entry.site, entry.statusLogo === false ? null : entry.url].filter(Boolean)});
         const own = key.startsWith("c:") && custom.find((service) => service.id === key.slice(2));
         if (own) {
             const goal = target(own.address);

@@ -816,6 +816,10 @@
       "custom": "Added by you",
       "official": "Official status"
     },
+    "ioda": {
+      "source": "According to IODA (Georgia Tech)",
+      "notice": "Outage detected by IODA: {{details}}"
+    },
     "pix": {
       "notice": "Pix problem reported by {{names}}",
       "sources_one": "According to {{count}} payment company",

@@ -1,7 +1,8 @@
 // Every service the app can follow: the companies that say how their services are on an official status page the
 // app reads (the common format, statuspage: /api/v2/summary.json, or the big ones' own formats). Pix is told by the
 // payment companies that publish the state of their own Pix. Anything else the user adds by hand (customServices).
-// site: where the logo comes from when the status page does not have a good one.
+// site: where the logo comes from when the status page does not have a good one; icon: the logo's own address, when
+// the site is slow or fails to give it.
 
 const page = (id, name, category, url, extra = {}) => ({id, name, category, type: "statuspage", url, ...extra});
 // statusLogo false: the logo only from the provider's site (the IODA page would give every provider IODA's logo)
@@ -28,7 +29,8 @@ export const STATUS_CATALOG = [
 
     // Internet providers (IODA, Georgia Tech, from each provider's networks): no provider publishes its own status, so this
     // is what tells "my provider is down" apart from "only this service is down"
-    isp("vivo", "Vivo (Brasil)", ["asn/26599", "asn/18881"], "https://www.vivo.com.br", {popular: true}),
+    isp("vivo", "Vivo (Brasil)", ["asn/26599", "asn/18881"], "https://www.vivo.com.br",
+        {popular: true, icon: "https://vivo.com.br/content/dam/vivo-sites/vivo-com-br/favicon.ico"}),
     isp("claro", "Claro (Brasil)", ["asn/28573", "asn/4230"], "https://www.claro.com.br", {popular: true}),
     isp("tim", "TIM (Brasil)", ["asn/26615"], "https://www.tim.com.br", {popular: true}),
     isp("oi", "Oi / V.tal (Brasil)", ["asn/7738", "asn/8167"], "https://www.oi.com.br"),

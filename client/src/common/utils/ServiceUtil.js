@@ -64,10 +64,11 @@ export const describeOfficial = (company) => {
 // The names without what is in parentheses, for sentences and chips
 export const shortName = (name) => name.replace(/\s*\(.*\)$/, "");
 
-// Pix comes from the payment companies: which ones see a problem, or how many were read
+// Pix comes from the payment companies: which ones see a problem, or how many were read; internet providers from IODA
 export const officialNotice = (company) => {
     if (company.id === "pix") return company.title ? t("services.pix.notice", {names: company.title})
         : company.sources ? t("services.pix.sources", {count: company.sources}) : null;
+    if (company.source === "ioda") return company.title ? t("services.ioda.notice", {details: company.title}) : t("services.ioda.source");
     return company.title;
 };
 
