@@ -818,7 +818,9 @@
     },
     "ioda": {
       "source": "Segundo o IODA (Georgia Tech)",
-      "notice": "Queda detectada pelo IODA: {{details}}"
+      "notice": "Queda detectada pelo IODA: {{details}}",
+      "unknown": "IODA não respondeu",
+      "refused": "IODA recusou as consultas, tentando de novo mais tarde"
     },
     "pix": {
       "notice": "problema no Pix informado por {{names}}",

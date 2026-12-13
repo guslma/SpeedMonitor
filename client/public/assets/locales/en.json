@@ -818,7 +818,9 @@
     },
     "ioda": {
       "source": "According to IODA (Georgia Tech)",
-      "notice": "Outage detected by IODA: {{details}}"
+      "notice": "Outage detected by IODA: {{details}}",
+      "unknown": "IODA did not answer",
+      "refused": "IODA refused the requests, trying again later"
     },
     "pix": {
       "notice": "Pix problem reported by {{names}}",

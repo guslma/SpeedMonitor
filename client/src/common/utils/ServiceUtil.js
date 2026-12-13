@@ -57,6 +57,9 @@ export const officialColor = (state) => OFFICIAL_COLORS[state] || "var(--light-g
 export const officialRank = (company) => ({major: 0, minor: 1, maintenance: 2}[company.state] ?? 3);
 
 export const describeOfficial = (company) => {
+    // Internet providers have no page of their own: what failed is IODA, and a refusal is told apart
+    if (company.source === "ioda" && company.state === "unknown")
+        return t(company.reason === "refused" ? "services.ioda.refused" : "services.ioda.unknown");
     const state = company.state ? t("services.official.state." + company.state) : t("services.official.state.waiting");
     return company.since && ["major", "minor", "maintenance"].includes(company.state) ? `${state} ${formatSince(company.since)}` : state;
 };

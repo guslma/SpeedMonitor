@@ -9,7 +9,7 @@ const HEADERS = {"user-agent": "Mozilla/5.0 (compatible; SpeedMonitor)", "accept
 
 const getJson = async (url, encoding) => {
     const res = await fetch(url, {headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT)});
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), {status: res.status});
     if (!encoding) return res.json();
     // UTF-16 in either byte order, told by the mark at the start
     const bytes = new Uint8Array(await res.arrayBuffer());
@@ -325,18 +325,45 @@ const IODA_SOURCES = {bgp: "BGP", "ping-slash24": "Ping", "merit-nt": "Telescóp
 const IODA_MIN_DROP = 0.1;
 const IODA_MAJOR_DROP = 0.4;
 const IODA_MAX_AGE = 2 * 86400000;
+// IODA is a free research service: each provider is read at most every half hour (its alerts are not minute by
+// minute anyway), and after a failure nothing is asked for a while; refused (403/429) means we asked too much
+const IODA_EVERY = 30 * 60 * 1000;
+const IODA_PAUSE = 15 * 60 * 1000;
+const IODA_PAUSE_REFUSED = 3 * 3600 * 1000;
+const iodaCache = new Map();
+let iodaPause = {until: 0, reason: null};
+
+const iodaFailure = (reason) => Object.assign(new Error("IODA " + reason), {reason});
 
 // One request at a time, a little apart: following several states or providers must not flood IODA
 let iodaQueue = Promise.resolve();
 const iodaGet = (url) => {
-    const answer = iodaQueue.then(() => getJson(url));
+    const answer = iodaQueue.then(async () => {
+        if (Date.now() < iodaPause.until) throw iodaFailure(iodaPause.reason);
+        try {
+            return await getJson(url);
+        } catch (error) {
+            const refused = error.status === 403 || error.status === 429;
+            iodaPause = {until: Date.now() + (refused ? IODA_PAUSE_REFUSED : IODA_PAUSE), reason: refused ? "refused" : "failed"};
+            throw iodaFailure(iodaPause.reason);
+        }
+    });
     iodaQueue = answer.catch(() => {}).then(() => new Promise((done) => setTimeout(done, 400)));
     return answer;
 };
 
 const ioda = async (entry) => {
+    const cached = iodaCache.get(entry.id);
+    if (cached && Date.now() - cached.at < IODA_EVERY) return cached.result;
+    const result = await readIoda(entry);
+    iodaCache.set(entry.id, {at: Date.now(), result});
+    return result;
+};
+
+const readIoda = async (entry) => {
     const until = Math.floor(Date.now() / 1000);
-    const from = until - 14 * 86400;
+    // Only alerts of the last two days count, so a little more than that is enough to know each one's last state
+    const from = until - 3 * 86400;
     const open = [];
     for (const entity of entry.entities) {
         const [type, code] = entity.split("/");
@@ -366,7 +393,8 @@ const READERS = {statuspage, google, apple, microsoft, slack, aws, playstation, 
 export const readStatus = async (entry, options) => {
     try {
         return {...await READERS[entry.type](entry, options), checked: new Date().toISOString()};
-    } catch {
-        return {state: "unknown", title: null, since: null, link: entry.url, problems: 0, checked: new Date().toISOString()};
+    } catch (error) {
+        return {state: "unknown", title: null, since: null, link: entry.url, problems: 0, checked: new Date().toISOString(),
+            reason: error.reason || null};
     }
 };
